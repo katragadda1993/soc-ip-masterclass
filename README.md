@@ -25,6 +25,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 19. [Lesson 19 — I²C Bus: Protocol, Controller RTL, Electrical Design and Silicon Debug](lessons/19-i2c-protocol-controller-rtl-electrical-debug.md)
 20. [Lesson 20 — SPI: Protocol, Controller RTL, Flash, QSPI and Silicon Debug](lessons/20-spi-protocol-controller-rtl-flash-qspi-debug.md)
 21. [Lesson 21 — I3C: Dynamic Addressing, CCCs, IBI, HDR, RTL and Silicon Debug](lessons/21-i3c-protocol-daa-ccc-ibi-hdr-rtl-debug.md)
+22. [Lesson 22 — UART: Baud Generation, Framing, FIFOs, Flow Control and Silicon Debug](lessons/22-uart-architecture-baud-framing-fifos-flow-control-silicon-debug.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -72,8 +73,8 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 
 ## Current progress
 
-- Completed: Lessons 01–21.
-- Next: [Lesson 22 — UART](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–22.
+- Next: [Lesson 23 — USB](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

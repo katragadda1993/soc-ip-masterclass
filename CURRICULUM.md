@@ -44,7 +44,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 | 19 | I2C | 1982 origin and two-wire rationale; open-drain/wired-AND pad behavior; SDA/SCL timing; 7-/10-bit addressing; START/repeated-START/STOP; ACK/NACK; multi-controller clock synchronization and arbitration; clock stretching; Standard/Fast/Fm+/Hs/UFm distinctions; pull-up RC sizing; controller/target FSMs, FIFOs, timing registers, CDC/filtering, Linux adapter/client model, bus recovery, UVM/SVA, electrical validation and silicon debug |
 | 20 | SPI | Historical Motorola SPI module evidence and de facto-interface caveat; SCLK/MOSI/MISO/CS electrical topology; CPOL/CPHA modes 0–3 and first-bit timing; full-/half-duplex and 3-wire variants; target-specific framing/opcodes; serial NOR WREN/WIP/page program/read; JEDEC SFDP discovery; Dual/Quad/Octal lane phases, DTR and turnaround; controller/target FSMs, FIFOs, command segments, CS timing, APB/AXI-Lite, DMA/XIP, Linux SPI/SPI-NOR frameworks, divider/bandwidth calculations, CDC, assertions, verification and board-level debug |
 | 21 | I3C | History and I2C successor rationale; pure/mixed bus electrical modes; SDA/SCL open-drain/push-pull transitions; SDR framing and T-bit parity/end-of-data; PID/BCR/DCR and ENTDAA arbitration; dynamic/reserved address table; broadcast/direct CCCs; IBI/MDB arbitration, Hot-Join and controller-role request; full-I3C versus I3C Basic HDR mode distinctions; HCI/Linux master-driver integration; reset/power/CDC, RTL verification, throughput and silicon debug |
-| 22 | UART | Sampling, baud generation, framing, FIFOs, flow control and error detection |
+| 22 | UART | Asynchronous serial history and UART/USART distinction; logic-level versus RS-232/RS-485 transceivers; TX/RX framing, LSB-first data, parity, stop and break; integer divisor and fractional/NCO baud generation; 16× oversampling and center sampling; synchronizers/CDC; TX/RX FSMs, FIFOs, watermarks, RTS/CTS and XON/XOFF; 16550 and OpenTitan register models; APB/AXI, interrupts, DMA, Linux serial core, security, assertions, randomized verification, waveform-based silicon bring-up and baud/FIFO/flow-control calculations |
 | 23 | USB | Host/device, enumeration, descriptors, endpoints, transfers, controller DMA and PHY |
 | 24 | PCIe | LTSSM, config space, BARs, TLPs, DMA, MSI/MSI-X, ordering, AER and PHY |
 | 25 | Ethernet | MAC, PCS/PMA, DMA rings, descriptors, timestamping, flow control and link training |
@@ -85,10 +85,11 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 19 — I2C Bus ([lesson](lessons/19-i2c-protocol-controller-rtl-electrical-debug.md))
 - [x] 20 — SPI ([lesson](lessons/20-spi-protocol-controller-rtl-flash-qspi-debug.md))
 - [x] 21 — I3C ([lesson](lessons/21-i3c-protocol-daa-ccc-ibi-hdr-rtl-debug.md))
+- [x] 22 — UART ([lesson](lessons/22-uart-architecture-baud-framing-fifos-flow-control-silicon-debug.md))
 
 ## Next lesson
 
-**Session 22 — UART:** asynchronous serial framing, baud-rate generation, oversampling, TX/RX state machines, FIFOs, parity/framing/overrun errors, RTS/CTS flow control, register programming, Linux serial integration, verification, timing calculations and post-silicon waveform debug.
+**Session 23 — USB:** host/device architecture, enumeration, descriptors, endpoints, control/bulk/interrupt/isochronous transfers, packet framing, controller DMA, interrupts, link states, PHY/UTMI/PIPE integration, verification and post-silicon bring-up.
 
 ## Reference design philosophy
 

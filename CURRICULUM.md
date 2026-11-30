@@ -46,7 +46,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 | 21 | I3C | History and I2C successor rationale; pure/mixed bus electrical modes; SDA/SCL open-drain/push-pull transitions; SDR framing and T-bit parity/end-of-data; PID/BCR/DCR and ENTDAA arbitration; dynamic/reserved address table; broadcast/direct CCCs; IBI/MDB arbitration, Hot-Join and controller-role request; full-I3C versus I3C Basic HDR mode distinctions; HCI/Linux master-driver integration; reset/power/CDC, RTL verification, throughput and silicon debug |
 | 22 | UART | Asynchronous serial history and UART/USART distinction; logic-level versus RS-232/RS-485 transceivers; TX/RX framing, LSB-first data, parity, stop and break; integer divisor and fractional/NCO baud generation; 16× oversampling and center sampling; synchronizers/CDC; TX/RX FSMs, FIFOs, watermarks, RTS/CTS and XON/XOFF; 16550 and OpenTitan register models; APB/AXI, interrupts, DMA, Linux serial core, security, assertions, randomized verification, waveform-based silicon bring-up and baud/FIFO/flow-control calculations |
 | 23 | USB | Host/device, enumeration, descriptors, endpoints, transfers, controller DMA and PHY |
-| 24 | PCIe | LTSSM, config space, BARs, TLPs, DMA, MSI/MSI-X, ordering, AER and PHY |
+| 24 | PCIe | History and serial-fabric rationale; RC/Root Port/Endpoint/Switch topology; Transaction/Data Link/Physical layers; lanes, PIPE, refclock and SerDes; LTSSM, TS1/TS2 and equalization; TLP/DLLP formats, posted/non-posted/completion traffic, tags, credits and replay; configuration space, BDF, BAR sizing and enumeration; address translation, IOMMU, DMA, MSI/MSI-X, ordering, MPS/MRRS, AER, reset/ASPM, 64-bit PCIe address to 128-bit AXI bridge, verification, bring-up and signal-integrity characterization |
 | 25 | Ethernet | MAC, PCS/PMA, DMA rings, descriptors, timestamping, flow control and link training |
 | 26 | Storage | eMMC/UFS/NVMe concepts, command queues, DMA, boot partitions and error recovery |
 | 27 | I2S / TDM | Framing, clocks, slots, sample packing, clock master/slave and audio DMA |
@@ -87,10 +87,11 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 21 — I3C ([lesson](lessons/21-i3c-protocol-daa-ccc-ibi-hdr-rtl-debug.md))
 - [x] 22 — UART ([lesson](lessons/22-uart-architecture-baud-framing-fifos-flow-control-silicon-debug.md))
 - [x] 23 — USB Architecture, Enumeration, xHCI and PHY ([lesson](lessons/23-usb-architecture-enumeration-xhci-phy-silicon-debug.md))
+- [x] 24 — PCI Express: LTSSM, TLPs, Configuration, BARs, DMA, MSI and Silicon Debug ([lesson](lessons/24-pcie-ltssm-tlp-config-bars-dma-msi-phy-silicon-debug.md))
 
 ## Next lesson
 
-**Session 24 — PCI Express (PCIe):** historical rationale, Root Complex/Endpoint topology, LTSSM, link training, configuration space, BARs, TLP/DLLP formats, DMA, MSI/MSI-X, ordering, AER, PHY/SerDes integration, verification and post-silicon link/debug.
+**Session 25 — Ethernet:** MAC/PCS/PMA architecture, Ethernet frame format, PHY negotiation and link training, DMA descriptor rings, checksum offload, RSS, flow control, PTP timestamping, interrupts, Linux netdev integration, verification and post-silicon link/debug.
 
 ## Reference design philosophy
 

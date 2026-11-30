@@ -86,6 +86,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 20 — SPI ([lesson](lessons/20-spi-protocol-controller-rtl-flash-qspi-debug.md))
 - [x] 21 — I3C ([lesson](lessons/21-i3c-protocol-daa-ccc-ibi-hdr-rtl-debug.md))
 - [x] 22 — UART ([lesson](lessons/22-uart-architecture-baud-framing-fifos-flow-control-silicon-debug.md))
+- [x] 23 — USB Architecture, Enumeration, xHCI and PHY ([lesson](lessons/23-usb-architecture-enumeration-xhci-phy-silicon-debug.md))
 
 ## Next lesson
 

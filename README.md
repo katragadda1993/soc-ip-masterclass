@@ -73,8 +73,8 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 
 ## Current progress
 
-- Completed: Lessons 01–22.
-- Next: [Lesson 23 — USB](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–23.
+- Next: [Lesson 24 — PCI Express (PCIe)](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

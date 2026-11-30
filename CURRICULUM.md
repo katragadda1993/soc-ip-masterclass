@@ -89,7 +89,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 
 ## Next lesson
 
-**Session 23 — USB:** host/device architecture, enumeration, descriptors, endpoints, control/bulk/interrupt/isochronous transfers, packet framing, controller DMA, interrupts, link states, PHY/UTMI/PIPE integration, verification and post-silicon bring-up.
+**Session 24 — PCI Express (PCIe):** historical rationale, Root Complex/Endpoint topology, LTSSM, link training, configuration space, BARs, TLP/DLLP formats, DMA, MSI/MSI-X, ordering, AER, PHY/SerDes integration, verification and post-silicon link/debug.
 
 ## Reference design philosophy
 

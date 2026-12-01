@@ -29,6 +29,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 
 23. [Lesson 23 — USB Architecture: Enumeration, Transfers, xHCI and PHY](lessons/23-usb-architecture-enumeration-xhci-phy-silicon-debug.md)
 24. [Lesson 24 — PCI Express: LTSSM, TLPs, Configuration, BARs, DMA, MSI and Silicon Debug](lessons/24-pcie-ltssm-tlp-config-bars-dma-msi-phy-silicon-debug.md)
+25. [Lesson 25 — Ethernet: MAC, PCS/PMA, DMA, PTP and Silicon Debug](lessons/25-ethernet-mac-pcs-pma-dma-ptp-silicon-debug.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -76,8 +77,8 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 
 ## Current progress
 
-- Completed: Lessons 01–24.
-- Next: [Lesson 25 — Ethernet MAC/PCS/PMA](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–25.
+- Next: [Lesson 26 — Storage IP: eMMC, UFS and NVMe](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

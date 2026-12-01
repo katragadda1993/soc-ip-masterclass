@@ -72,7 +72,11 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 18-gpio-pin-control-pad-ring-pinmux.md
     ├── 19-i2c-protocol-controller-rtl-electrical-debug.md
     ├── 20-spi-protocol-controller-rtl-flash-qspi-debug.md
-    └── 21-i3c-protocol-daa-ccc-ibi-hdr-rtl-debug.md
+    ├── 21-i3c-protocol-daa-ccc-ibi-hdr-rtl-debug.md
+    ├── 22-uart-architecture-baud-framing-fifos-flow-control-silicon-debug.md
+    ├── 23-usb-architecture-enumeration-xhci-phy-silicon-debug.md
+    ├── 24-pcie-ltssm-tlp-config-bars-dma-msi-phy-silicon-debug.md
+    └── 25-ethernet-mac-pcs-pma-dma-ptp-silicon-debug.md
 ~~~
 
 ## Current progress

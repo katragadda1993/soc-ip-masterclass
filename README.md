@@ -32,6 +32,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 25. [Lesson 25 — Ethernet: MAC, PCS/PMA, DMA, PTP and Silicon Debug](lessons/25-ethernet-mac-pcs-pma-dma-ptp-silicon-debug.md)
 26. [Lesson 26 — Storage IP: eMMC, UFS, NVMe, DMA and Silicon Debug](lessons/26-storage-emmc-ufs-nvme-controllers-dma-silicon-debug.md)
 27. [Lesson 27 — I²S and TDM Audio Interfaces: Framing, Clocks, Slots, DMA and Silicon Validation](lessons/27-i2s-tdm-audio-interfaces-clocking-dma-silicon-validation.md)
+28. [Lesson 28 — SoundWire and Intel HDA: Multi-drop Audio, Codec Discovery, Streams, DMA and Silicon Debug](lessons/28-soundwire-hda-audio-controllers-streams-dma-silicon-debug.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -83,7 +84,7 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 
 ## Current progress
 
-- Completed: Lessons 01–27.
+- Completed: Lessons 01–28.
 - Next: [Lesson 28 — SoundWire and Intel High Definition Audio (HDA)](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline

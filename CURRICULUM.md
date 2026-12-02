@@ -48,7 +48,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 | 23 | USB | Host/device, enumeration, descriptors, endpoints, transfers, controller DMA and PHY |
 | 24 | PCIe | History and serial-fabric rationale; RC/Root Port/Endpoint/Switch topology; Transaction/Data Link/Physical layers; lanes, PIPE, refclock and SerDes; LTSSM, TS1/TS2 and equalization; TLP/DLLP formats, posted/non-posted/completion traffic, tags, credits and replay; configuration space, BDF, BAR sizing and enumeration; address translation, IOMMU, DMA, MSI/MSI-X, ordering, MPS/MRRS, AER, reset/ASPM, 64-bit PCIe address to 128-bit AXI bridge, verification, bring-up and signal-integrity characterization |
 | 25 | Ethernet | 1973 Xerox PARC origin, DIX/IEEE 802.3 milestones, shared coax/CSMA-CD to switched full duplex; frame fields, VLAN/FCS/IPG; MAC/RS/MII/PCS/PMA/PMD/MDI boundaries; MII/RMII/GMII/RGMII/SGMII/1000BASE-X/XGMII; MDIO Clause 22/45; AN/link training/FEC; AXI-Stream backpressure; TX/RX DMA descriptor ownership, IOMMU, cache coherency and barriers; NAPI, PHYLIB/PHYLINK, RSS/offloads, PAUSE/PFC, IEEE 1588 PHC; clock/reset/power, throughput/pps calculations, assertions, verification, bring-up and SI/thermal characterization |
-| 26 | Storage | eMMC/UFS/NVMe concepts, command queues, DMA, boot partitions and error recovery |
+| 26 | Storage | NAND page/block physics, FTL/ECC/wear leveling; eMMC CMD/CSD/EXT_CSD, CMD0/1/2/3/6/7/8/17/18/24/25, HS200/HS400 tuning, boot0/boot1/GP/RPMB, optional CMDQ/CQE; UFS UPIUs, UTRD/UCD/PRDT, UniPro/M-PHY, UFSHCI, SDB vs MCQ, UIC/Query, Hibern8 and UFS 4.1/5.0; NVMe 2.4 SQ/CQ, phase tags, PRP/SGL, Admin/I/O queues, namespaces and PCIe DMA; IOMMU/cache coherency/barriers, bandwidth/IOPS/latency, power, verification, Linux MMC/UFS/NVMe integration, bring-up and failure analysis |
 | 27 | I2S / TDM | Framing, clocks, slots, sample packing, clock master/slave and audio DMA |
 | 28 | SoundWire / HDA | Discovery/enumeration, frames, streams, dataports, CORB/RIRB, interrupts and codec integration |
 | 29 | Display | Timing generator, planes, blending, memory fetch, bandwidth, underflow and PHY |
@@ -89,10 +89,11 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 23 — USB Architecture, Enumeration, xHCI and PHY ([lesson](lessons/23-usb-architecture-enumeration-xhci-phy-silicon-debug.md))
 - [x] 24 — PCI Express: LTSSM, TLPs, Configuration, BARs, DMA, MSI and Silicon Debug ([lesson](lessons/24-pcie-ltssm-tlp-config-bars-dma-msi-phy-silicon-debug.md))
 - [x] 25 — Ethernet MAC/PCS/PMA, DMA, PTP and Silicon Debug ([lesson](lessons/25-ethernet-mac-pcs-pma-dma-ptp-silicon-debug.md))
+- [x] 26 — Storage IP: eMMC, UFS, NVMe, DMA and Silicon Debug ([lesson](lessons/26-storage-emmc-ufs-nvme-controllers-dma-silicon-debug.md))
 
 ## Next lesson
 
-**Session 26 — Storage IP:** eMMC, UFS and NVMe; command/queue models, descriptors, DMA, boot partitions, error recovery, link/PHY layers, power states, Linux block/storage drivers, performance, verification and post-silicon debug.
+**Session 27 — I²S / TDM Audio Interfaces:** framing, BCLK/LRCLK, slots, sample packing, clock-master/slave operation, DMA and silicon-level audio validation.
 
 ## Reference design philosophy
 

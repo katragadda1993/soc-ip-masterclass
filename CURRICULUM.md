@@ -95,6 +95,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 29 — Display Controller Architecture: Pipeline, Timing, Framebuffer DMA, DRM/KMS and Silicon Debug ([lesson](lessons/29-display-controller-pipeline-drm-kms-hdmi-dp-dsi-silicon-debug.md))
 - [x] 30 — Camera Subsystem: MIPI CSI-2, D-PHY/C-PHY, ISP, DMA and Silicon Debug ([lesson](lessons/30-camera-csi2-isp-dphy-cphy-v4-2-silicon-debug.md))
 - [x] 31 — SoC Security Architecture: Root of Trust, Secure Boot, Crypto, Isolation and Silicon Validation ([lesson](lessons/31-soc-security-root-of-trust-secure-boot-crypto-firewalls-silicon-validation.md))
+- [x] 32 — Debug and Trace Architecture: JTAG, SWD, CoreSight, ETM, Trace Fabric and Silicon Observability ([lesson](lessons/32-debug-trace-architecture-jtag-swd-coresight-etm-silicon-observability.md))
 
 ## Next lesson
 

@@ -35,6 +35,8 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 28. [Lesson 28 — SoundWire and Intel HDA: Multi-drop Audio, Codec Discovery, Streams, DMA and Silicon Debug](lessons/28-soundwire-hda-audio-controllers-streams-dma-silicon-debug.md)
 29. [Lesson 29 — Display Controller Architecture: Pipeline, Timing, Framebuffer DMA, DRM/KMS and Silicon Debug](lessons/29-display-controller-pipeline-drm-kms-hdmi-dp-dsi-silicon-debug.md)
 
+30. [Lesson 30 — Camera Subsystem Architecture: MIPI CSI-2, D-PHY/C-PHY, ISP, DMA and Silicon Debug](lessons/30-camera-csi2-isp-dphy-cphy-v4-2-silicon-debug.md)
+
 [Full curriculum and roadmap](CURRICULUM.md)
 
 ## How each lesson is taught
@@ -84,13 +86,14 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 26-storage-emmc-ufs-nvme-controllers-dma-silicon-debug.md
     ├── 27-i2s-tdm-audio-interfaces-clocking-dma-silicon-validation.md
     ├── 28-soundwire-hda-audio-controllers-streams-dma-silicon-debug.md
-    └── 29-display-controller-pipeline-drm-kms-hdmi-dp-dsi-silicon-debug.md
+    ├── 29-display-controller-pipeline-drm-kms-hdmi-dp-dsi-silicon-debug.md
+    └── 30-camera-csi2-isp-dphy-cphy-v4-2-silicon-debug.md
 ~~~
 
 ## Current progress
 
-- Completed: Lessons 01–29.
-- Next: [Lesson 30 — Camera Subsystem Architecture](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–30.
+- Next: [Lesson 31 — SoC Security Architecture](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

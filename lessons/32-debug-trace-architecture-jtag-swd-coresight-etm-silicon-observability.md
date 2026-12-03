@@ -1,617 +1,647 @@
 # Lesson 32 — Debug and Trace Architecture: JTAG, SWD, CoreSight, ETM, Trace Fabric and Silicon Observability
 
-**Curriculum:** SoC IP Masterclass — Basics to Silicon Engineering  
-**Duration:** 60 minutes | **Level:** Intermediate → advanced  
-**Perspective:** IP architecture, DFT integration, firmware/debug tooling, pre-silicon verification and post-silicon root cause
+**Curriculum:** SoC IP Masterclass, Session 32 of 38  
+**Duration:** 60 minutes  
+**Perspective:** DFT access, processor debug, non-intrusive trace, system-event correlation, RTL integration, Linux tooling and post-silicon failure reconstruction  
+**Prerequisites:** CPU subsystem, AXI/APB, clocks/resets/power, interrupts, DMA and security/lifecycle.
 
-> **Source discipline:** IEEE/Arm/RISC-V specifications define architectural contracts. CoreSight component choices and register maps vary by implementation and generation. Diagrams and register examples below are generic unless explicitly identified as a standard or public implementation. Historical interpretation is labeled; no proprietary vendor design history is assumed.
-
-## Learning outcomes
-
-By the end, you should be able to:
-1. Explain why boundary scan, run-control debug and instruction trace are different capabilities.
-2. Walk through the IEEE 1149.1 TAP state machine and IR/DR scan operation.
-3. Distinguish JTAG from Arm SWD and understand the Debug Access Port (DAP) abstraction.
-4. Draw a trace path from CPU/ETM sources through ATB funnels/replicators into TMC/ETB/ETR or TPIU.
-5. Explain triggers, timestamps, synchronization, trace loss and buffer sizing.
-6. Identify reset, clock, power, security and bus dependencies that make debug fail.
-7. Build a verification and silicon bring-up plan using OpenOCD/GDB and vendor tooling.
+> **Specification boundary.** IEEE 1149.1 defines TAP and boundary-scan architecture. Arm CoreSight component architecture and registers are described in Arm architecture/technical reference documents. SWD is an Arm debug transport. RISC-V Debug v1.0 is a separate ratified architecture. Linux perf/CoreSight and OpenOCD describe software/tool behavior. Component register maps, trace-source features, trigger wiring, access policy and power topology vary by SoC. Generic register groups below are not a universal register map.
 
 ## 60-minute plan
 
 | Time | Topic |
 |---:|---|
-| 0–7 min | Historical backstory and observability taxonomy |
-| 7–17 min | IEEE 1149.1 JTAG, TAP FSM and boundary scan |
-| 17–25 min | SWD, DAP and processor run-control |
-| 25–38 min | CoreSight trace sources, fabric and sinks |
-| 38–45 min | Registers, programming sequence, bandwidth and buffer sizing |
-| 45–54 min | DFT, verification, security and post-silicon debug |
-| 54–60 min | Worked failure investigation, exercises and interview review |
+| 0–7 min | Why JTAG, boundary scan, processor debug and trace evolved |
+| 7–17 min | IEEE 1149.1 TAP, instruction/data registers and scan transactions |
+| 17–27 min | JTAG versus SWD; debug access ports, halt/step and security |
+| 27–40 min | CoreSight sources, ATB fabric, funnels, replicators, CTI and TMC sinks |
+| 40–47 min | Trace bandwidth, buffer retention, timestamps and overflow |
+| 47–54 min | Linux perf, OpenCSD, OpenOCD and failure reconstruction |
+| 54–60 min | Verification, bring-up, labs and interview questions |
 
----
+## 1. Why debug and trace are separate SoC subsystems
 
-## 1. Why debug and trace are first-class SoC IP
+A silicon team needs several kinds of observability:
 
-A software log tells you what software chose to report. A debugger can halt a processor and inspect state. A trace unit can record execution history with limited perturbation. Boundary scan can control/observe package pins for board test. Scan and memory BIST target manufacturing defects. These are complementary—not interchangeable—observability mechanisms.
+1. **Board connectivity test:** determine whether assembled PCB nets connect correctly when fine-pitch packages make physical probing difficult.
+2. **Device test access:** shift instructions/data into on-chip test logic, identify the device and select scan paths.
+3. **Interactive processor debug:** halt, inspect registers/memory, single-step, set breakpoints/watchpoints and resume.
+4. **Non-intrusive execution trace:** reconstruct instruction flow or selected events without halting the processor at every event.
+5. **System-event correlation:** connect triggers from CPU, DMA, watchdog, ETM, interconnect monitors or peripherals.
+6. **Long-window failure capture:** buffer trace locally or in system memory so an intermittent failure can be inspected after it occurs.
 
-### 1.1 Historical backstory: the access problem changed
+JTAG is a transport/test-access architecture; a processor debug architecture defines what the debugger can control; trace architecture defines what execution/event history can be emitted and captured.
 
-**Documented milestones**
-- **Mid-1980s:** Dense surface-mount packages, fine-pitch leads and BGA-style packaging reduced physical access to individual PCB connections. Traditional bed-of-nails and in-circuit probing became increasingly difficult. A Texas Instruments application note describes the European test-engineering effort that began in 1985 and evolved from ETAG into the Joint Test Action Group (JTAG).
-- **21 May 1990:** IEEE published IEEE 1149.1-1990, *Test Access Port and Boundary-Scan Architecture*. The standard defined an on-chip serial access port and test logic, including a boundary-scan register, to test interconnections on assembled boards.
-- **1990s onward:** Revisions and related standards extended the test-access ecosystem. BSDL descriptions made device boundary-scan behavior discoverable by board-test tools.
-- **Processor debug evolved separately:** CPU vendors added architectural run-control and register access. Arm's CoreSight family organizes debug and trace components into a discoverable infrastructure rather than treating a processor's JTAG pins as the whole debug system.
-- **Modern trace:** Trace sources, ATB fabrics, funnels, replicators, trace memory controllers and system-memory sinks let multiple cores/peripherals produce execution or instrumentation history. Current Arm guidance still describes this source–fabric–sink structure.
-- **RISC-V external debug:** The RISC-V Debug Specification defines a transport-independent Debug Module, with optional features such as a Program Buffer, and can use JTAG as a transport. This separates the external transport from the processor-facing debug semantics.
+### 1.1 Historical and design-rationale timeline
 
-**Design rationale — interpretation, not private design history:** Boundary scan solved loss of physical access to board nets. Run-control debug solved the need to inspect processor state and control execution. Trace solved the temporal blind spot: a halted snapshot often cannot explain the sequence that led to a failure. The architecture therefore grew in layers—transport, access port, debug logic, trace source, trace routing and trace sink—because these functions have different bandwidth, timing, security and implementation costs.
+- **1985:** Joint European Test Action Group (JETAG) formed to address board testing challenges from dense surface-mount packaging and reduced physical test access.
+- **1986:** the group expanded across Europe and North America and became JTAG.
+- **1988:** JTAG Version 2.0 proposals were offered to the IEEE testability standards effort.
+- **15 February 1990:** IEEE 1149.1-1990 received board approval; publication followed on **21 May 1990**.
+- **1993–1994:** amendments and BSDL-related work expanded description and use of boundary-scan structures.
+- **13 May 2013:** IEEE 1149.1-2013 was published with updated test logic and description-language support, including optional/excludable segments useful for power-domain-aware test structures.
+- **CoreSight evolution:** processor-specific debug/trace capabilities evolved toward reusable SoC trace infrastructure: common trace transport, funnels, replicators, cross-trigger components and multiple sink types. ETM protocol generations moved from earlier cycle-oriented approaches toward more compact instruction/branch-oriented packet protocols.
+- **20 February 2025:** RISC-V Debug Specification v1.0 was ratified, defining a standard Debug Module and transport model, including a JTAG Debug Transport Module.
+- **Modern software:** Linux exposes CoreSight devices through a framework and perf AUX trace integration; OpenCSD provides trace decoding infrastructure.
 
-### 1.2 Four observability planes
+**Documented history:** JTAG dates are described in the IEEE 1149.1-2001 introduction and IEEE SA records. RISC-V v1.0 ratification is recorded by the RISC-V specifications library.  
+**Engineering interpretation:** boundary scan moved test access into the IC and shifts data serially through known structures; processor trace became valuable because a halt-based debugger changes timing and cannot reliably reproduce every race. These are system-level explanations, not claims about private committee deliberations.
 
-| Plane | Primary question | Typical mechanism | What it does not provide by itself |
-|---|---|---|---|
-| Board interconnect test | Are package/PCB connections correct? | IEEE 1149.1 boundary scan | CPU execution history |
-| Run-control debug | What is the CPU doing now? | Halt, resume, step, registers, memory | Full prior instruction history |
-| Trace/instrumentation | What happened over time? | ETM/STM, trace fabric and sink | Unlimited history; trace can overflow |
-| Manufacturing structural test | Are internal logic/memory structures defective? | Scan, MBIST, IEEE 1500/1687 infrastructure | General software debugging |
+### 1.2 Why a serial TAP?
 
-**Key distinction:** JTAG is a test-access transport/interface and associated architecture. It is commonly reused to reach processor debug logic, but “JTAG” does not mean “CPU debugger” and does not guarantee that a given device implements boundary scan, run-control, trace access or flash programming.
+A small number of pins select an internal instruction and shift test/control data through a register. The trade-off is low pin count and standardized access versus relatively low bandwidth and dependence on TAP clock and scan-chain length.
 
-## 2. IEEE 1149.1 JTAG: signals, TAP and scan transactions
+For board test, the boundary-scan register places cells near package pins so outputs can be driven and inputs sampled under controlled instructions. Processor debug may select vendor/architecture-defined debug registers behind the same or a related access mechanism.
 
-### 2.1 Physical signals
+## 2. End-to-end SoC debug and trace architecture
 
-| Signal | Direction at target | Function |
+```mermaid
+flowchart LR
+  HOST[Debugger / Probe / OpenOCD / GDB]
+  PINS[TCK TMS TDI TDO / SWDIO SWCLK]
+  TAP[JTAG TAP / SW-DP]
+  DAP[Debug Port and Access Port]
+  CPU[CPU Debug Logic]
+  ETM[ETM / PTM Trace Source]
+  STM[STM / System Event Trace]
+  CTI[CTI / Cross Trigger Matrix]
+  FUN[Funnel]
+  REP[Replicator]
+  TMC[TMC: ETF / ETB / ETR]
+  TPIU[TPIU / External Trace Port]
+  DDR[System Memory]
+  DEC[Trace Decoder / perf / OpenCSD]
+  HOST --> PINS --> TAP --> DAP
+  DAP --> CPU
+  CPU --> ETM
+  ETM --> FUN
+  STM --> FUN
+  CTI -. triggers .-> CPU
+  CTI -. triggers .-> ETM
+  CTI -. triggers .-> TMC
+  FUN --> REP
+  REP --> TMC
+  REP --> TPIU
+  TMC --> DDR
+  TPIU --> DEC
+  DDR --> DEC
+```
+
+- **Probe/debugger:** generates transport sequences and controls the session.
+- **TAP or SW-DP:** serial access front end.
+- **Debug Port (DP):** transport-facing access mechanism; an Arm Access Port (AP) exposes memory-mapped debug/system resources.
+- **Processor debug logic:** halt, resume, single-step, breakpoints, watchpoints and register access, subject to implementation/security policy.
+- **Trace source:** ETM/PTM for instruction execution, STM for software/system events, plus possible bus/peripheral monitors.
+- **ATB fabric:** transports trace streams between sources, links and sinks.
+- **Funnel:** arbitrates and combines multiple trace inputs.
+- **Replicator:** duplicates a trace stream to multiple downstream paths when required.
+- **CTI/CTM:** distributes trigger events between devices.
+- **TMC:** trace memory controller; configurations may act as ETF, ETB or ETR.
+- **TPIU:** formats/routes trace to an external trace port.
+- **Decoder:** reconstructs program flow/events using trace protocol knowledge and matching executable images.
+
+Not every SoC contains every component. A small MCU may only have SWD and a few comparators; an application SoC may have multiple ETMs, funnels, CTIs, TMCs and trace sinks.
+
+## 3. IEEE 1149.1 JTAG: pins and TAP state machine
+
+### 3.1 Standard TAP signals
+
+| Signal | Direction at target | Purpose |
 |---|---|---|
-| TCK | Input | Test clock; clocks TAP state transitions |
-| TMS | Input | Selects next TAP state |
-| TDI | Input | Serial data into selected instruction/data register |
-| TDO | Output | Serial data out; commonly changes on one TCK edge and is sampled on the other per device timing |
-| TRSTn | Optional input | Asynchronous TAP reset on devices that implement it |
+| TCK | Input | Test clock |
+| TMS | Input | Selects TAP state transitions |
+| TDI | Input | Serial test data input |
+| TDO | Output | Serial test data output |
+| TRSTn | Optional input | Asynchronous TAP reset where provided |
 
-A board may connect several TAPs in a daisy chain:
+TCK is not necessarily the functional system clock. Debug logic may be in a separate clock/power domain.
 
-`TDI_{host} → TDI_0 → TDO_0/TDI_1 → … → TDO_n → TDO_{host}`
+### 3.2 TAP state machine
 
-All devices share TCK and TMS. Chain order, IR lengths and IDCODE presence must be known to construct correct scans.
+The TAP controller is a 16-state FSM. TMS is sampled on the rising edge of TCK. Important states include Test-Logic-Reset, Run-Test/Idle, Capture-IR, Shift-IR, Update-IR, Capture-DR, Shift-DR, Update-DR, Pause-IR/DR and the Exit/Select states.
 
-### 2.2 TAP controller state machine
+Typical IR/DR scan:
 
-The Test Access Port (TAP) controller is a 16-state FSM. TMS is sampled on the active TCK edge. Five consecutive TMS=1 clock cycles force Test-Logic-Reset from any state.
+1. Navigate to Capture-IR.
+2. Capture the instruction-register pattern.
+3. Shift the instruction serially through TDI/TDO.
+4. Enter Update-IR to activate the selected instruction.
+5. Navigate to Capture-DR.
+6. Capture the selected data register.
+7. Shift data through the selected DR.
+8. Enter Update-DR to commit the shifted data.
 
-```mermaid
-stateDiagram-v2
-  [*] --> TestLogicReset
-  TestLogicReset --> RunTestIdle: TMS=0
-  TestLogicReset --> TestLogicReset: TMS=1
-  RunTestIdle --> RunTestIdle: TMS=0
-  RunTestIdle --> SelectDR: TMS=1
-  SelectDR --> CaptureDR: TMS=0
-  SelectDR --> SelectIR: TMS=1
-  CaptureDR --> ShiftDR: TMS=0
-  CaptureDR --> Exit1DR: TMS=1
-  ShiftDR --> ShiftDR: TMS=0
-  ShiftDR --> Exit1DR: TMS=1
-  Exit1DR --> PauseDR: TMS=0
-  Exit1DR --> UpdateDR: TMS=1
-  PauseDR --> PauseDR: TMS=0
-  PauseDR --> Exit2DR: TMS=1
-  Exit2DR --> ShiftDR: TMS=0
-  Exit2DR --> UpdateDR: TMS=1
-  UpdateDR --> RunTestIdle: TMS=0
-  UpdateDR --> SelectDR: TMS=1
-  SelectIR --> CaptureIR: TMS=0
-  SelectIR --> TestLogicReset: TMS=1
-  CaptureIR --> ShiftIR: TMS=0
-  CaptureIR --> Exit1IR: TMS=1
-  ShiftIR --> ShiftIR: TMS=0
-  ShiftIR --> Exit1IR: TMS=1
-  Exit1IR --> PauseIR: TMS=0
-  Exit1IR --> UpdateIR: TMS=1
-  PauseIR --> PauseIR: TMS=0
-  PauseIR --> Exit2IR: TMS=1
-  Exit2IR --> ShiftIR: TMS=0
-  Exit2IR --> UpdateIR: TMS=1
-  UpdateIR --> RunTestIdle: TMS=0
-  UpdateIR --> SelectDR: TMS=1
-```
+IR length, capture values and instruction encodings are device-specific and described by BSDL/data sheets.
 
-The diagram shows the canonical TAP transitions; a test tool normally generates TMS sequences rather than asking an engineer to manually drive each state.
+### 3.3 Common instructions
 
-### 2.3 Instruction and data registers
+| Instruction | Purpose |
+|---|---|
+| BYPASS | Select one-bit bypass register |
+| IDCODE | Read device identification when implemented |
+| SAMPLE / PRELOAD | Sample pin values or preload boundary cells |
+| EXTEST | Use boundary cells to test board interconnects |
+| INTEST | Internal test behavior where supported |
+| HIGHZ / CLAMP | Optional output-control instructions |
 
-The TAP contains an Instruction Register (IR) and selects a Data Register (DR) according to the currently updated instruction.
+Not every device implements every optional instruction. Check BSDL and vendor documentation.
 
-Common instructions include:
-- **BYPASS:** Selects a one-bit bypass register, useful for skipping a device in a chain.
-- **IDCODE:** Selects a device identification register when implemented.
-- **SAMPLE/PRELOAD:** Samples pin state or preloads boundary values without necessarily driving them immediately.
-- **EXTEST:** Uses boundary-scan cells to drive/observe external connections under test conditions.
-- **INTEST:** May support internal test access; implementation and standard revision matter.
-- **USER-defined instructions:** May expose vendor-specific debug or test registers.
+### 3.4 Boundary-scan transaction example
 
-Do not assume every optional instruction is implemented. Read the device's BSDL and data sheet.
+Suppose IC-A drives a board net connected to IC-B input:
 
-### 2.4 Boundary-scan cell concept
+1. Put both devices into compatible EXTEST configuration.
+2. Shift a known output value into IC-A's boundary output cell.
+3. Update the boundary register so the package pin drives the value.
+4. Capture IC-B's boundary input cell.
+5. Shift the captured value out and compare against expectation.
 
-A boundary-scan cell sits near an I/O boundary. In normal mode, functional signals pass through. In test mode, cells can capture pin values or drive controlled values. This creates virtual test points at package pins.
+A mismatch can indicate open/short, wrong chain order/opcode, wrong pin mapping, board assembly error or electrical contention. Boundary scan does not prove analog signal integrity at operational data rates.
 
-```mermaid
-flowchart LR
-  CoreOut[Core output] --> MUX[Boundary cell / output mux] --> Pad[Package pin]
-  Pad --> IN[Input boundary cell] --> CoreIn[Core input]
-  TDI --> BS[Serial boundary-scan register] --> TDO
-  BS -. capture / update control .-> MUX
-```
+### 3.5 JTAG chain arithmetic
 
-A board-level interconnect test can drive one device's output and capture the result at another device's input, subject to safe test modes, board topology and electrical constraints.
+For devices with IR lengths (L_1,ldots,L_n):
 
-### 2.5 Scan transaction walkthrough
+[
+L_{IR,total}=sum_{i=1}^{n}L_i
+]
 
-1. Enter Shift-IR path and shift the opcode into the IR.
-2. Move through Exit1-IR to Update-IR; selected DR becomes active.
-3. Enter Capture-DR, then Shift-DR.
-4. Shift serial test data through the selected DR; TDO returns captured bits.
-5. Exit and enter Update-DR to apply shifted values where the instruction defines update behavior.
-6. Return to Run-Test/Idle if required by the instruction.
+For a selected DR chain, total length depends on each device's selected DR. BYPASS devices contribute one bit each.
 
-**Timing note:** TDI/TMS setup and hold, TDO valid windows, maximum TCK and reset behavior are device-specific electrical constraints. A slow TCK is a useful bring-up tactic, not a substitute for checking signal integrity and chain configuration.
+At TCK = 10 MHz, shifting a 512-bit DR requires at least:
 
-## 3. Processor run-control: JTAG, SWD and the debug access path
+[
+t=rac{512}{10	imes10^6}=51.2 mu s
+]
 
-### 3.1 Layered debug architecture
+This excludes TAP navigation, adapter latency, target wait states and software overhead.
 
-A typical Arm-style debug path is:
+## 4. Processor debug: JTAG, SWD and access ports
 
-```mermaid
-flowchart LR
-  Host[Debugger: GDB / IDE] --> Probe[Debug probe]
-  Probe -->|JTAG or SWD| DP[Debug Port]
-  DP --> AP[Access Port]
-  AP --> BUS[APB / AXI / memory access path]
-  AP --> D[Core debug logic]
-  D --> CPU[CPU registers / halt / step]
-  D --> BP[Breakpoints / watchpoints]
-```
-
-- The **transport** moves debug operations between probe and target.
-- The **Debug Port (DP)** provides the external debug interface.
-- An **Access Port (AP)** exposes system resources, such as memory-mapped debug registers or bus access.
-- Core debug logic implements halt/resume, single-step, breakpoints, watchpoints and processor-specific state access.
-
-The exact DP/AP types and register layouts depend on the Arm Debug Interface version and SoC integration.
-
-### 3.2 JTAG versus SWD
+### 4.1 JTAG versus SWD
 
 | Property | JTAG | Arm SWD |
 |---|---|---|
-| Main wires | TCK, TMS, TDI, TDO (+ optional TRST) | SWCLK, bidirectional SWDIO |
-| Primary model | TAP and IR/DR scan | Serial debug access protocol |
-| Boundary scan | Yes, when IEEE 1149.1 logic is implemented | No |
-| Board pin cost | More signals | Fewer signals |
-| Ecosystem | Broad multi-vendor test/debug | Arm-specific debug transport |
-| Coexistence | Some targets support both | Some targets support both |
+| Main wires | TCK, TMS, TDI, TDO | SWCLK, SWDIO |
+| Boundary scan | Yes, where IEEE 1149.1 implemented | No |
+| Chain topology | Multiple TAPs can be chained | DP/DAP-oriented |
+| Pin cost | More signal pins | Fewer signal pins |
+| Common use | Board test plus debug | Compact MCU/application debug |
+| Ownership | IEEE 1149.1 | Arm-defined transport |
 
-SWD reduces the signal count for debug access on pin-constrained embedded boards. It is not a universal replacement for JTAG: board test, multi-device chains and non-Arm devices remain important JTAG use cases.
+SWD is not a two-wire replacement for every JTAG function. It is an Arm-specific debug transport and does not provide IEEE boundary-scan testing. Some devices support both.
 
-### 3.3 What run-control actually does
+### 4.2 Arm Debug Access Port concept
 
-- **Halt:** Request the core to enter a debug state at a permitted architectural boundary.
-- **Resume:** Allow instruction execution to continue.
-- **Single-step:** Execute a controlled instruction step, subject to architecture and exception semantics.
-- **Register access:** Read/write GPRs, control/status registers and debug state when permitted.
-- **Software breakpoint:** Replace/interpret an instruction or use an architectural breakpoint mechanism.
-- **Hardware breakpoint:** Comparator matches an instruction address.
-- **Watchpoint:** Comparator matches a data address and sometimes access type/size.
-- **Memory access:** Debugger may access memory through the halted core, a system bus access port or an implementation-specific route.
+A common Arm debug topology:
 
-A memory read while the core is halted can still be misleading if caches, write buffers, DMA agents or other cores are active. Establish whether the access is coherent, whether the core is halted in a safe state and whether the observed address is physical or virtual.
+- External probe communicates with Debug Port (DP).
+- DP provides access to one or more Access Ports (APs).
+- A MEM-AP exposes memory-mapped system/debug resources.
+- Core debug registers and component registers are reached through implementation-specific maps.
 
-### 3.4 RISC-V comparison
+Important concepts include DP SELECT/bank selection, AP selection, transfer request/acknowledge, wait/fault responses, sticky-error handling and debug power-up request/acknowledge.
 
-The RISC-V External Debug architecture deliberately separates transport from the Debug Module. The Debug Module provides hart discovery/status, halt/resume and abstract register access; a Program Buffer may let the debugger execute a short sequence on a halted hart. Implementations can differ in optional features. This is a useful example of a portable architectural contract over different physical transports.
+A MEM-AP transaction is not a CPU load/store instruction. It may access the system bus without executing code on the target CPU, subject to access controls and interconnect behavior.
 
-## 4. CoreSight-style trace architecture
+### 4.3 Interactive processor debug
 
-Run-control answers “what is the CPU doing now?” Trace answers “what sequence of events led here?” Trace is a stream, so source generation, transport bandwidth, sink capacity and timestamp/synchronization all matter.
+- Halt request and halt acknowledgement.
+- Resume request.
+- Single-step.
+- Hardware breakpoint comparators.
+- Watchpoint/data-address comparators.
+- Register and memory access.
+- Exception/debug entry and return.
+- Context/security state visibility where implemented.
 
-### 4.1 Source–fabric–sink model
+Software breakpoints patch an instruction and may be unsuitable for ROM/secure code. Hardware comparators avoid code patching but are limited in number/features.
 
-```mermaid
-flowchart LR
-  subgraph Sources
-    CPU0[CPU 0 + ETM]
-    CPU1[CPU 1 + ETM]
-    STM[System Trace Macrocell]
-    HW[Hardware trace source]
-  end
-  CPU0 --> ATB[ATB trace fabric]
-  CPU1 --> ATB
-  STM --> ATB
-  HW --> ATB
-  ATB --> F[Funnel: arbitrate and merge]
-  F --> R[Replicator: fan out]
-  R --> TMC[TMC: ETF / ETB / ETR]
-  R --> TPIU[TPIU: external trace port]
-  TMC --> SRAM[On-chip trace RAM]
-  TMC --> DDR[System memory via ETR]
-  TPIU --> Probe[External trace capture]
-```
+### 4.4 RISC-V Debug v1.0
 
-**Typical component roles**
-- **ETM (Embedded Trace Macrocell):** Processor instruction/control-flow trace source. It emits compressed trace packets rather than a full instruction word every cycle.
-- **STM (System Trace Macrocell):** Software instrumentation source. Software writes stimulus packets to record application/OS events.
-- **CTI/CTM (Cross Trigger Interface/Matrix):** Distributes trigger events between cores, trace blocks and debug logic.
-- **ATB (AMBA Trace Bus):** Carries trace data between sources, funnels and sinks.
-- **Funnel:** Multiplexes multiple trace sources onto a shared downstream trace path.
-- **Replicator:** Duplicates trace traffic to multiple sinks/consumers.
-- **TMC (Trace Memory Controller):** Configurable trace capture/storage function; product variants may include ETF, ETB or ETR modes.
-- **ETB (Embedded Trace Buffer):** Captures trace into on-chip memory.
-- **ETF (Embedded Trace FIFO):** FIFO-style trace buffering in the trace path.
-- **ETR (Embedded Trace Router):** Writes trace to system memory; acts as a bridge between trace and memory fabrics.
-- **TPIU (Trace Port Interface Unit):** Formats trace for export through external trace pins.
+RISC-V Debug v1.0 defines a Debug Module (DM), hart selection/control, abstract commands, Program Buffer, optional system-bus access and one or more Debug Transport Modules (DTMs). The ratified JTAG DTM uses a TAP with DMI access registers.
 
-Not every SoC implements every block. Names and programming models vary across CoreSight generations.
+- **DTM:** transports debugger requests (JTAG is the specified standard DTM in v1.0).
+- **DMI:** request/response interface to the Debug Module.
+- **DM:** controls harts, abstract commands, program buffer and optional system-bus access.
+- **Hart:** independently controllable hardware thread.
 
-### 4.2 ETM trace is compressed, not a raw instruction log
+A system may use a custom transport, but conformance claims must state the transport profile accurately.
 
-An instruction trace source may emit packets describing:
-- Synchronization points.
-- Address or branch information.
-- Exception/interrupt entry and return.
-- Context/VMID/ASID changes, where configured.
-- Trace enable/disable and trigger events.
-- Atom or branch outcomes, depending on architecture and configuration.
+## 5. CoreSight trace sources and packet reconstruction
 
-A decoder reconstructs the execution flow using the trace stream and the exact executable image/symbols. If the binary does not match the silicon image, decoded source lines can be wrong even when trace capture is healthy.
+### 5.1 Why trace is not a raw instruction dump
 
-### 4.3 Trace synchronization and timestamps
+A processor may execute billions of instructions per second. Emitting every instruction as a fixed-width record creates enormous bandwidth. Trace macrocells encode control-flow changes, synchronization points, context and selected events so a decoder can reconstruct much of the instruction stream using the program image.
 
-Trace decoders need periodic synchronization and enough context to interpret compressed packets. Timestamp sources correlate events across cores and instrumentation blocks. If clock domains differ, timestamp frequency and synchronization behavior must be understood before calculating cross-source latency.
+If execution follows sequential instructions, the decoder can infer intermediate addresses until a branch/exception/trace packet reports a new flow point. Exact packet protocol depends on ETM/PTM architecture version and enabled features.
 
-A missing sync packet, dropped trace data, timestamp discontinuity or stale image can produce plausible-looking but incorrect reconstruction.
+### 5.2 ETM trace concepts
 
-### 4.4 Funnel and backpressure
+Trace information may include address/branch packets, exception entry/return, context ID/VMID, trace enable/disable, synchronization packets, timestamps/cycle counts and data trace on implementations that support it.
 
-A funnel arbitrates among input trace sources. If multiple sources present data together, one may be accepted while others are stalled, depending on the ATB handshake and implementation. Trace source FIFOs must absorb temporary contention. Sustained offered load above downstream capacity eventually causes backpressure, source throttling or data loss according to the configured behavior.
+The decoder must use the correct trace architecture/version, CPU configuration and exact executable image. A wrong ELF, stale binary, wrong memory map or incorrect trace-ID mapping can produce plausible but incorrect disassembly.
 
-**Integration rule:** Verify the full path—not only the ETM. A working source connected to an unclocked funnel or a locked TMC is not useful observability.
+### 5.3 ATB trace transport
 
-## 5. Registers and programming sequence
-
-### 5.1 Register-map groups
-
-There is no single universal register map for “JTAG + CoreSight.” Use the exact IP revision's architecture specification and SoC TRM.
-
-| Block | Common register concepts | Purpose |
-|---|---|---|
-| TAP | IR, selected DR, IDCODE | Select and access test/debug registers |
-| Arm DP | IDR, CTRL/STAT, SELECT, RDBUFF | Discover/configure debug access |
-| AP | CSW, TAR, DRW (ADI examples) | Configure bus access and transfer data |
-| Core debug | DHCSR/DCRSR/DCRDR (Cortex-M examples) | Halt, step and access core registers |
-| ETM | Trace control, event/resource selectors, address comparators | Configure trace generation |
-| CTI | Trigger input/output control, channel mapping | Cross-trigger debug/trace events |
-| TMC | Control, status, mode, buffer pointers, formatter | Capture and manage trace |
-| Component ID | PIDR/CIDR and architecture identification registers | Discover component identity/revision |
-
-**Example only:** Cortex-M Debug Halting Control and Status Register (DHCSR) uses a debug key when software writes control bits; do not transplant Cortex-M offsets or semantics to an Arm A-profile CoreSight implementation.
-
-### 5.2 Safe bring-up sequence
-
-1. Confirm target power rails, reference clocks and reset release.
-2. Start with a conservative JTAG TCK or supported SWD clock.
-3. Reset TAP/transport and enumerate the chain or read the DP identity.
-4. Read IDCODE/component identity and confirm expected silicon revision.
-5. Establish debug authentication and lifecycle permissions.
-6. Discover APs and verify a safe, documented memory/register read.
-7. Halt one core; inspect PC, status and reset cause.
-8. Configure a minimal breakpoint and single-step test.
-9. Enable trace source; configure trace ID, event filters and synchronization.
-10. Configure funnel/replicator and sink; unlock/program/enable according to the IP guide.
-11. Trigger capture, stop or wrap the buffer, and decode with the matching image.
-12. Record configuration, timestamps, overflow flags and data-loss indicators.
-
-Do not assume a trace sink can be programmed before its power/clock domain is active or before its lock mechanism is opened. Lock access, authentication and register write sequencing are implementation-specific.
-
-### 5.3 Linux and tool flow
-
-- **OpenOCD:** Provides debug-adapter, JTAG TAP, SWD/DAP, target, flash and GDB-server support. Configuration identifies the adapter, transport, TAP/DAP and target.
-- **GDB:** Source-level control via a remote target, including breakpoints, register inspection and memory access.
-- **Probe/vendor tools:** May add trace capture, ETM decoding, CTI routing and device-specific initialization.
-- **Linux perf/ftrace/trace-cmd:** Useful for OS-visible software events and PMU/perf data. These are not substitutes for hardware ETM instruction trace.
-- **Trace decoder:** Must use matching executable images, symbols, architecture options and trace configuration.
-
-## 6. Performance: trace bandwidth and buffer sizing
-
-Trace is a bandwidth problem. Estimate before enabling multiple sources.
-
-### 6.1 Simple average-rate example
-
-Assume:
-- Four trace sources.
-- Each averages 12 MB/s during the selected workload.
-- Aggregate average = (4 	imes 12 = 48) MB/s.
-- Add 25% engineering headroom for bursts and packet overhead.
+CoreSight commonly uses an AMBA Trace Bus (ATB) style interface with data, valid/ready handshake and trace-ID sideband. Exact width and sideband vary.
 
 [
-R_{design}=48 	imes 1.25=60 	ext{MB/s}
+transfer = ATVALID land ATREADY
 ]
 
-For a 16 MiB trace buffer:
+The source holds data/valid stable while the sink is not ready, subject to the relevant ATB protocol. Finite buffers may overflow; the design must report loss/overflow or preserve trace continuity according to its architecture.
+
+### 5.4 Funnel and replicator
+
+- **Funnel:** arbitrates among trace sources and emits one stream. It must preserve each source's accepted packet sequence and trace IDs.
+- **Replicator:** creates copies for multiple sinks. It manages enable/backpressure according to its architecture and integration.
+
+Trace IDs distinguish interleaved sources after merging. ID collisions can make post-processing ambiguous even when transport is electrically sound.
+
+### 5.5 TMC sink modes
+
+- **ETB:** local embedded trace RAM buffer.
+- **ETF:** FIFO-style trace buffering/link behavior.
+- **ETR:** writes trace into system memory, bridging trace and memory fabrics.
+
+A circular capture preserves recent history leading up to a trigger. A stop-on-trigger capture preserves earlier history and stops accepting new trace. Exact modes/registers depend on TMC implementation.
+
+### 5.6 CTI / CTM cross-triggering
+
+A Cross Trigger Interface maps hardware input/output triggers to channels. A Cross Trigger Matrix connects channels among CTIs.
+
+Example: watchdog warning → CTI input → shared channel → ETM trace capture and TMC stop/flush event. Another CTI output may halt a CPU if allowed/configured.
+
+Trigger wiring and channel mapping are SoC integration-specific. Firmware/device-tree descriptions and integration manuals define the mapping.
+
+## 6. Register programming model and safe setup order
+
+There is no universal CoreSight register map. Component architecture manuals define common registers; integration manuals define discovery, power, clocks, access controls and interconnect wiring.
+
+| Block | Representative register concepts |
+|---|---|
+| ROM table/discovery | Component ID, Peripheral ID, ROM table entries |
+| Debug AP/DP | power request/ack, SELECT, CTRL/STAT, AP registers |
+| CPU debug | debug control/status, breakpoint/watchpoint value/control |
+| ETM | trace ID, architecture/feature ID, address comparators, resource controls, trace control |
+| Funnel | control and priority |
+| Replicator | output enable/control |
+| CTI | trigger input/output, channel mapping, gate and acknowledgement |
+| TMC | mode, buffer size, status, read/write pointers, formatter/flush control |
+| TPIU | formatter, protocol and output-port configuration |
+
+Generic setup sequence:
+
+1. Confirm lifecycle/security policy permits debug/trace.
+2. Power and clock debug/trace domain; verify power acknowledgement.
+3. Discover components through ROM tables or platform description.
+4. Reset/disable selected source, links and sink.
+5. Configure sink mode, buffer size and trigger/formatter.
+6. Configure funnel input enables and trace-ID routing.
+7. Configure replicator outputs if required.
+8. Configure ETM trace ID, filters, event/resource controls and timestamps.
+9. Configure CTI channels/trigger mappings if needed.
+10. Clear sticky status/error/overflow bits using documented semantics.
+11. Enable sink, then links, then source (or follow platform-prescribed order).
+12. Run workload and verify source status, sink write pointer and trace output.
+13. Stop source cleanly, flush/format trace and freeze/copy buffer.
+14. Decode with matching executable, symbols, memory map and trace configuration.
+
+Never copy offsets from one CoreSight generation/vendor into another without checking the component TRM and integration manual.
+
+## 7. Trace bandwidth, buffer depth and retention
+
+Assume four CPU trace sources average 80 MB/s each after encoding:
 
 [
-T_{capture}=rac{16 	ext{MiB}}{60 	ext{MiB/s}}approx0.267 	ext{s}
+B_{sources}=4	imes80=320 MB/s
 ]
 
-This is an illustrative average-rate model. Real trace is bursty and compression-dependent. Calculate per-source peak/average rates, ATB width/clock, funnel arbitration, sink write bandwidth, formatter overhead and any memory-system contention.
-
-### 6.2 ATB raw transport ceiling
-
-For an ATB path of width (W) bits and clock (f), the theoretical raw data ceiling is:
+A 128-bit sink write path at 250 MHz has raw bandwidth:
 
 [
-B_{raw}=rac{W}{8}	imes f
+B_{sink,raw}=16 bytes	imes250 MHz=4,000 MB/s
 ]
 
-For 32 bits at 250 MHz:
+At an assumed 60% sustained utilization:
 
 [
-B_{raw}=4 	ext{bytes}	imes250 	ext{MHz}=1{,}000 	ext{MB/s}
+B_{sink,usable}=2.4 GB/s
 ]
 
-This is not guaranteed payload throughput. Handshake idle cycles, arbitration, packet utilization and downstream sink limitations reduce effective throughput.
+Average rate fits, but design must handle burst peaks, arbitration, trace formatter overhead, clock ratios, memory contention and sink stalls. Mean bandwidth alone does not prove lossless capture.
 
-### 6.3 Buffer sizing checklist
+### 7.1 Buffer retention
 
-- Measure or estimate trace rate under representative workload and worst-case interrupt/branch behavior.
-- Decide whether the sink is circular (overwrite old data) or stop-on-full.
-- Define trigger position and pre-/post-trigger capture requirements.
-- Include synchronization and timestamp packets.
-- Monitor formatter overflow, source FIFO overflow and sink-full status.
-- Consider ETR DMA bandwidth, IOMMU permissions, cacheability and memory QoS.
-- Reserve enough memory and prevent the OS allocator from reusing an active trace buffer.
+For a 4 MiB circular trace buffer receiving 320 MB/s (decimal MB/s):
 
-## 7. DFT: scan, MBIST, IEEE 1500 and IEEE 1687
+[
+t_{history}approxrac{4	imes2^{20}}{320	imes10^6}approx13.1 ms
+]
 
-Debug/trace IP coexists with design-for-test infrastructure, but the goals differ.
+At 1.2 GB/s:
 
-### 7.1 Scan test
-Scan chains replace or augment sequential storage with scan-capable flops so test patterns can control internal state and observe responses. ATPG targets manufacturing defects such as stuck-at and transition faults. Scan enable, test clocks, reset behavior, compression and chain partitioning are part of DFT architecture.
+[
+t_{history}approx3.50 ms
+]
 
-### 7.2 MBIST
-Memory Built-In Self-Test applies algorithmic sequences to SRAM/embedded memories. A March-style algorithm can detect classes of memory faults; the exact algorithm and repair flow depend on the memory compiler and product requirements. MBIST is not a software debugger and does not prove functional correctness of the memory controller.
+A small local ETB is useful for short failure windows but insufficient for long workloads. ETR can provide larger memory-backed capture but competes for DDR/NoC bandwidth and requires safe memory ownership/coherency.
 
-### 7.3 IEEE 1500 and 1687
-- **IEEE 1500:** Defines a testability method for embedded core-based ICs, including a wrapper architecture and Core Test Language (CTL) to help core designers and integrators communicate test access.
-- **IEEE 1687 (IJTAG):** Defines access methodology for embedded instruments through an on-chip network. Instruments may include test, monitor and debug features; the actual instrument behavior is defined elsewhere.
+### 7.2 Overflow diagnosis
 
-These standards address embedded test/instrument access; do not confuse them with IEEE 1149.1 board-level boundary scan.
+Symptoms: trace stops; decoder reports discontinuity; sink status indicates full/overflow; source is enabled but sink pointer does not advance; trace ID is missing/duplicated.
 
-## 8. Clock, reset, power and security integration
+Check:
+1. Source enabled and generating?
+2. Trace ID unique and correctly mapped?
+3. Funnel input enabled?
+4. Funnel output connected to intended sink?
+5. Sink clocked, powered and enabled?
+6. Sink backpressure asserted continuously?
+7. ETR DMA/memory path accessible?
+8. Formatter flush complete?
+9. Correct trace architecture and ELF used?
 
-### Clock
-- TCK/SWCLK may be independent of functional clocks.
-- Core debug logic may be clocked only when a CPU clock domain is available.
-- ETM and ATB may use separate clocks; asynchronous crossings require correct CDC handling.
-- Trace sinks may be clock-gated when disabled; wake/enable ordering must be documented.
-- A stopped core clock can make halt/resume appear broken even while the TAP remains responsive.
+## 8. Clock, reset, power and security dependencies
 
-### Reset
-- TAP reset, debug reset, core reset and system reset are distinct concepts.
-- A system reset may reset the CPU but preserve debug access, or may reset debug state too; this is implementation-specific.
-- Reset-catch is valuable for debugging from the first instruction.
-- Reset during trace capture must leave sink pointers and status interpretable.
+### 8.1 Clock/reset
 
-### Power
-- Debug/trace domains may be powered down independently.
-- Retention policy determines whether trace state survives low-power entry.
-- A debugger can prevent deep idle if debug power requests remain asserted.
-- Validate low-power entry/exit with debug attached and detached.
+- TCK/SWCLK may be asynchronous to system clocks.
+- Debug APB/AHB and ATB may be separate clock domains.
+- Trace sources may be in independently gated CPU domains.
+- TMC/ETR may depend on fabric clock and memory availability.
+- Resetting CPU does not necessarily reset TAP or trace sink.
+- Debug domain may remain powered while CPU cluster is off, or vice versa.
 
-### Security
-- Production devices may disable invasive debug or require authenticated unlock.
-- Trace can reveal secrets, addresses, control flow and user data.
-- Debug authentication, trace authorization, scan permissions and lifecycle controls must be enforced in hardware.
-- Secure firmware may need to filter or suppress sensitive trace.
-- Do not treat a hidden connector or disabled IDE option as a security boundary.
+Verify CDC for debug requests, trigger signals, status/acknowledge, trace valid/ready and power-state handshakes. Synchronize asynchronous reset release in each destination domain.
 
-## 9. Common design and integration bugs
+### 8.2 Power management
 
-| Symptom | Likely root cause | First diagnostic |
-|---|---|---|
-| No JTAG IDCODE | Wrong pinmux/voltage, reset, chain order, TCK too fast | Scope TCK/TMS/TDI/TDO; slow TCK; check BSDL |
-| TAP responds but CPU cannot halt | Debug clock/power, auth lock, reset policy | Read DP/AP identity and debug status |
-| Halt works but memory reads are stale | Cache/coherency, wrong address space, active DMA | Compare core-mediated vs bus AP read; quiesce masters |
-| Trace source active but sink empty | Funnel/replicator route, sink lock/clock | Check each component's enable/status |
-| Trace ends early | Buffer full, source overflow, bandwidth mismatch | Inspect overflow/full flags and rate |
-| Trace decodes nonsense | Wrong ELF/image, trace ID config, missing sync | Verify binary hash, symbols and decoder config |
-| Cross-core ordering confusing | Timestamp/sync configuration, independent clocks | Validate timestamp source and synchronization |
-| Debug fails after low power | Debug domain off, clock/reset sequencing | Capture power/clock/reset status |
-| Production debug unexpectedly open | Lifecycle policy or reset default bug | Audit every debug/scan/trace ingress path |
+Trace capture may prevent a domain from entering low power, or be disabled/retained according to platform policy. Distinguish:
+- enable requested,
+- component powered,
+- clock available,
+- source programmed,
+- source generating,
+- sink accepting,
+- data retained.
 
-## 10. Pre-silicon verification plan
+### 8.3 Security lifecycle
 
-### Protocol and functional tests
-- TAP FSM transitions, reset from every state, IR/DR capture/shift/update.
-- Multi-TAP chain enumeration with varied IR lengths and bypass devices.
-- Boundary-scan safe pin behavior and EXTEST/SAMPLE behavior for supported pins.
-- Debug halt/resume/step, breakpoint and watchpoint hit/miss.
-- Multi-core halt and cross-trigger behavior.
-- ETM filters, trace enable/disable, exception events and synchronization.
-- Funnel arbitration under simultaneous source activity.
+Debug can expose firmware, keys in registers, user data, secure memory and internal state. Production devices commonly restrict invasive debug and trace using lifecycle, authentication, certificates or fuse provisioning.
+
+Design review:
+- Can non-secure software enable trace of secure execution?
+- Are secure addresses/data filtered or redacted?
+- Can ETR write into protected memory?
+- Does debug unlock survive warm reset?
+- Can scan override lifecycle policy?
+- Is authentication checked before AP/DP access?
+- Are trace buffers scrubbed before ownership changes?
+
+Locking one access path does not automatically lock boundary scan, CPU halt, trace export and memory-backed trace.
+
+## 9. Pre-silicon verification plan
+
+### 9.1 JTAG/TAP
+- All 16 TAP states/legal transitions.
+- TMS sequences for reset, IR and DR scans.
+- IR length/capture pattern.
+- BYPASS in multi-device chains.
+- IDCODE and supported instructions.
+- Chain concatenation/bit order.
+- TCK frequency, pause and reset.
+- Power/reset interaction and stuck-at/open-pin faults.
+
+### 9.2 Debug module
+- Halt/resume/step and back-to-back requests.
+- Breakpoint/watchpoint boundary conditions.
+- Valid/invalid memory accesses.
+- AP wait/fault and sticky-error recovery.
+- Multiple cores/harts and simultaneous requests.
+- Authentication locked/unlocked/failed attempts.
+- Reset during outstanding debug transaction.
+
+### 9.3 Trace
+- ETM enable/disable and trace-ID uniqueness.
+- Branch, exception, context and timestamp reconstruction.
+- Funnel arbitration under simultaneous sources.
 - Replicator fan-out and sink backpressure.
-- TMC wrap/stop/full/flush and ETR memory-write behavior.
-- Trace overflow/error flags and recovery.
-- Debug authentication across lifecycle states.
+- TMC circular/full/stop/flush behavior.
+- CTI trigger propagation/channel gating.
+- Overflow/error reporting.
+- Clock gating/power-down during trace.
+- Source reset while sink remains active.
+- ETR memory writes, IOMMU permissions and coherency.
 
-### Assertions / properties (illustrative pseudocode)
+### 9.4 Illustrative assertions
 
 ```systemverilog
-// A disabled trace source must not issue valid ATB transfers.
-assert property (@(posedge atclk) disable iff (!atrst_n)
-  !trace_enable |-> !atvalid);
+// Hold trace payload stable while stalled.
+property p_atb_stable_when_stalled;
+  @(posedge atclk) disable iff (!atresetn)
+    atvalid && !atready |=> atvalid &&
+      $stable({atdata, atbytes, atid});
+endproperty
+assert property (p_atb_stable_when_stalled);
 
-// A sink-full condition must not silently claim a successful write.
-assert property (@(posedge sink_clk) disable iff (!sink_rst_n)
-  sink_full && sink_write_attempt |-> sink_overflow_or_backpressure);
-
-// A locked debug block must reject unauthorized register writes.
-assert property (@(posedge dbg_clk) disable iff (!dbg_rst_n)
-  dbg_locked && !auth_ok && dbg_write |-> !dbg_write_accept);
+// Example sticky overflow expectation.
+// Adapt clear/set priority to the actual register specification.
+property p_overflow_is_sticky;
+  @(posedge pclk) disable iff (!presetn)
+    overflow_event |=> overflow_status;
+endproperty
+assert property (p_overflow_is_sticky);
 ```
 
-Adapt these to the actual handshake and pipeline latency. For an AXI-based ETR, verify AXI protocol compliance, outstanding writes, response errors, burst boundaries, IOMMU translation, memory ordering and coherency.
+These are templates, not drop-in protocol checkers. Replace local signal names and verify the relevant interface semantics.
 
-### Coverage dimensions
-- TAP state and instruction cross coverage.
-- Chain length, IR length and bypass position.
-- Debug state × reset source × lifecycle.
-- Core count × trigger source × trigger destination.
-- Trace source count × simultaneous activity × sink mode.
-- Buffer size × overflow policy × stop/wrap mode.
-- Clock/power state × debug/trace enable state.
-- Security attribute × access path × lock/auth state.
+## 10. Post-silicon bring-up and failure reconstruction
 
-## 11. Post-silicon bring-up and validation
+### 10.1 Bring-up ladder
 
-### Phase A — electrical and TAP sanity
-1. Verify target voltage and ground reference.
-2. Confirm pinmux/strap configuration and reset.
-3. Observe TCK, TMS, TDI and TDO at the package/connector.
-4. Start at low TCK and read IDCODE.
-5. Enumerate all TAPs; compare with board topology and BSDL.
+1. Verify connector pinout, target VREF, grounds and reset.
+2. Start at conservative TCK/SWCLK.
+3. Read IDCODE or DP identification; verify TAP chain order.
+4. Confirm debug power-up acknowledgement.
+5. Read a harmless identification/status register.
+6. Halt/resume one non-secure test core.
+7. Read registers and a known SRAM location.
+8. Enable small ETB capture from one trace source.
+9. Decode a known loop/branch test using exact ELF.
+10. Add second source; verify trace-ID separation.
+11. Enable CTI trigger and circular capture.
+12. Move to ETR/system-memory capture; verify IOMMU/firewall permissions.
+13. Test reset, clock gating, CPU idle and low-power transitions.
+14. Validate production lifecycle lock-down and authorized unlock.
 
-### Phase B — run-control
-1. Read debug identity/status.
-2. Confirm authentication and power/clock state.
-3. Halt one core and read PC/status registers.
-4. Set a hardware breakpoint at a known address.
-5. Resume, hit breakpoint, single-step, then detach safely.
-6. Repeat across reset and low-power transitions.
+### 10.2 Example: intermittent audio DMA timeout
 
-### Phase C — trace
-1. Enable one source only.
-2. Capture into a small on-chip buffer.
-3. Confirm trace synchronization and decode against the exact image.
-4. Add funnel inputs one at a time.
-5. Add timestamp and cross-trigger sources.
-6. Move to ETR/system-memory capture and monitor AXI/NoC traffic.
-7. Stress with multiple cores, interrupts and DMA.
-8. Record trace loss, sink-full and bandwidth counters.
+**Symptom:** audio stream occasionally stops after a DMA completion interrupt is delayed.
 
-### Phase D — characterization
-Sweep supported TCK/SWCLK rates, core frequency, trace-source count, trace port width/rate, buffer size, workload branch intensity, voltage and temperature. Record connection success, halt latency, trace throughput, data-loss rate, decode quality and power impact. Do not assume a debug probe's configured clock equals the waveform at the target pin.
+Capture plan:
+- ETM: ISR entry/exit and driver queue updates.
+- STM/software trace: stream ID, descriptor index and error-path markers.
+- CTI: watchdog/timeout or DMA error triggers capture.
+- TMC: circular capture preserves events before timeout.
+- Bus monitor: outstanding transaction count/stall events if available.
+- Timestamp source: correlate CPU trace, DMA event and audio frame counters.
 
-### Example: triaging a rare crash
-- Preserve crash dump and reset cause first.
-- Check if a hardware trace trigger was armed before enabling broad trace.
-- Trigger on exception entry, watchdog warning or a known address range.
-- Capture a bounded pre-trigger window and a short post-trigger window.
-- Correlate ETM instruction flow with STM software markers, interrupt status, PMU counters and memory logs.
-- Verify exact firmware build ID and symbol file.
-- If trace has overflow, reduce sources or filters and repeat; do not infer missing events.
+Reconstruction:
+1. Find last successful DMA completion.
+2. Find interrupt assertion and CPU exception entry.
+3. Determine whether interrupt was masked, delayed or not routed.
+4. Check status acknowledgement/clear.
+5. Check descriptor ownership and DMA completion ordering.
+6. Correlate AXI/NoC stall or DDR starvation.
+7. Check trace overflow or synchronization loss.
 
-## 12. Worked calculations
+Do not infer a hardware DMA bug solely from delayed ISR. Root cause may be interrupt routing, CPU masking, driver locking, coherency, power transition or fabric stall.
 
-**A. TAP scan time**
+## 11. Software and tool workflow
 
-A device has a 10-bit IR and a selected 128-bit boundary-scan DR. Ignore state-transition overhead and assume one shift bit per TCK. A full IR plus DR scan needs at least (10+128=138) shift clocks. At 1 MHz this is at least 138 µs, plus TAP navigation and update clocks. A chain adds the IR/DR lengths of all devices, including bypass bits.
+### 11.1 OpenOCD and GDB
 
-**B. Trace retention**
+OpenOCD supports JTAG and SWD transports, target declarations and TAP chains. GDB uses the remote protocol to inspect registers/memory and control execution.
 
-A 32 MiB sink receives 40 MiB/s average trace:
+```text
+# Select the actual transport for the board.
+transport select jtag
+# or, on a target supporting Arm SWD:
+transport select swd
 
-[
-T=rac{32}{40}=0.8 	ext{s}
-]
+# Use board-specific adapter and target configuration.
+openocd -f interface/<adapter>.cfg -f target/<target>.cfg
 
-If the goal is 2 seconds of pre-trigger history, the required capacity at this rate is approximately (80) MiB, before safety margin and burst effects.
+# In another terminal:
+gdb-multiarch firmware.elf
+(gdb) target remote localhost:3333
+(gdb) monitor halt
+(gdb) info registers
+(gdb) x/16wx 0x20000000
+```
 
-**C. External trace pins**
+Target scripts, reset behavior, memory address and port are platform-specific. Debug scripts can assert reset or change target state.
 
-If a trace port exports 4 data bits at 100 MHz DDR, the raw theoretical transfer ceiling is:
+### 11.2 Linux CoreSight and perf
 
-[
-4 	ext{bits}	imes 2	imes100 	ext{MHz}=800 	ext{Mbit/s}
-]
+Linux exposes CoreSight components on the CoreSight bus. Names commonly include ETM, funnel, replicator, TMC sink and CTI devices; actual names depend on firmware description and driver discovery.
 
-Actual payload throughput is lower due to framing, clocking constraints and protocol overhead. Pin count, signal integrity and board routing become system-level trade-offs.
+```bash
+# Discover devices
+ls /sys/bus/coresight/devices/
 
-## 13. Hands-on exercises
+# Inspect perf trace sources
+perf list | grep -i cs_etm
 
-1. **TAP state machine:** Write a small Python/SystemVerilog model that accepts TMS and produces the 16 TAP states. Test five TMS-high cycles from every state.
-2. **Chain-length calculator:** Given TAP IR lengths and selected DR lengths, calculate minimum scan clocks for IDCODE, BYPASS and boundary-scan operations.
-3. **Debug path diagram:** Draw JTAG/SWD → DP → AP → core debug and memory access. Mark clock, reset, power and security boundaries.
-4. **Trace bandwidth estimator:** Model four bursty sources, funnel contention and finite sink storage. Report overflow probability under several buffer sizes.
-5. **Failure injection:** Disable the funnel clock, lock the sink, mismatch trace IDs, or reset during capture. Define expected status and recovery.
-6. **Board bring-up checklist:** Build a one-page checklist for voltage, pinmux, TAP chain, BSDL, reset, TCK, IDCODE, authentication and safe detach.
+# Record instruction trace for a workload
+perf record -e cs_etm//u -- ./workload
 
-## 14. Interview questions
+# Inspect the recording
+perf report --stdio --dump -i perf.data
+```
 
-1. Why was boundary scan needed when bed-of-nails testing already existed?
-2. What is the difference between JTAG and IEEE 1149.1?
-3. What are TCK, TMS, TDI and TDO?
-4. Why does five TMS-high clocks reset the TAP?
-5. What is the difference between IR and DR scans?
-6. Explain BYPASS, IDCODE, SAMPLE/PRELOAD and EXTEST.
-7. How does a boundary-scan cell test a PCB connection?
-8. Does JTAG always mean that CPU debug is available?
-9. What is the difference between JTAG and SWD?
-10. Explain DP and AP in an Arm debug architecture.
-11. What is the difference between halt debug and instruction trace?
-12. What does an ETM emit, and why is trace compressed?
-13. What does a trace funnel do? What does a replicator do?
-14. Compare ETB, ETF, ETR and TPIU roles.
-15. Why does a trace decoder need the exact ELF/image?
-16. How do you calculate trace buffer retention time?
-17. What causes trace overflow even when the average rate is below sink bandwidth?
-18. How do CTI/CTM cross-trigger events help debug?
-19. Why can memory contents look stale when a CPU is halted?
-20. What changes when debug logic is in a separate power domain?
-21. How should production lifecycle affect debug and trace?
-22. What is the difference between scan test and MBIST?
-23. What problem does IEEE 1500 address?
-24. What would you check if IDCODE works but CPU halt fails?
-25. How would you capture a rare crash with minimal trace perturbation?
+Kernel configuration, permissions and platform support are required. perf stores trace in AUX data and can decode it with compatible support; OpenCSD is a commonly used open-source decoder.
 
-## 15. Review checklist
+### 11.3 Trace decoding prerequisites
 
-- [ ] Boundary scan, run-control, trace and DFT are treated as separate functions.
-- [ ] TAP chain topology, IR lengths, IDCODE and BSDL are known.
-- [ ] JTAG/SWD transport and DP/AP/core paths are understood.
-- [ ] Debug authentication and lifecycle policy are verified.
-- [ ] Trace sources, IDs, funnels, replicators and sinks are configured consistently.
-- [ ] Trace bandwidth and retention are calculated with burst/headroom assumptions.
-- [ ] Decoder uses the exact image and symbols.
-- [ ] Clock/reset/power sequencing is covered.
-- [ ] ETR memory writes obey AXI/IOMMU/coherency rules.
-- [ ] Trace overflow and data-loss status are visible.
-- [ ] Scan/MBIST/IEEE 1500/1687 are not conflated with software debug.
-- [ ] Security validation covers debug, trace, scan and test access.
+Keep together:
+- exact ELF/executable image,
+- build ID and symbols,
+- load address/relocation information,
+- CPU/ETM architecture version,
+- trace-ID mapping,
+- timestamp frequency and synchronization metadata,
+- trace configuration and filters,
+- sink overflow/flush status.
+
+Trace without matching software image and metadata may be insufficient for reliable source-level reconstruction.
+
+## 12. Common silicon failure signatures
+
+| Symptom | Likely areas | First checks |
+|---|---|---|
+| No IDCODE | connector, VREF, reset, TCK/TMS, chain order | probe electrical levels and TAP reset |
+| IDCODE works, AP fails | debug power, DP/AP select, auth, clock | power ACK, sticky errors, access policy |
+| CPU cannot halt | debug enable, reset, secure lock, clock | halt status, lifecycle, reset/clock |
+| ETM enabled but no trace | source filter, ATB path, sink | source status, funnel, sink status |
+| Trace ID collision | integration allocation | source ID map and decoder config |
+| Trace stops early | buffer full, sink stall, ETR DMA | TMC status, pointers, memory path |
+| Decode is nonsensical | wrong ELF, ETM version, lost sync | build ID, trace metadata, sync packets |
+| CTI trigger does not fire | wrong input/channel/output mapping | CTI gate, channel map and wiring |
+| Works only at low TCK | SI, probe loading, timing margin | cable, termination, voltage, TCK |
+| Debug breaks low-power test | debug clock/power retention | compare debug-enabled and disabled behavior |
+
+## 13. Six hands-on labs
+
+1. **TAP scan calculator:** for three devices with IR lengths 4, 5 and 8 bits and DR lengths 1, 32 and 1 bits, calculate minimum shift clocks; add TAP navigation and estimate time at 5 MHz.
+2. **TAP FSM testbench:** implement all 16 states; randomize TMS sequences and verify reset, Capture/Shift/Update behavior.
+3. **Trace fabric model:** three synthetic ATB sources with unique IDs, funnel, replicator and two sinks; randomize backpressure and check no accepted packet is duplicated, reordered within a source or silently lost.
+4. **Circular trace-buffer retention:** configurable byte depth and variable trace arrival rate; verify wraparound, trigger stop and pointer semantics.
+5. **CTI event correlation:** connect synthetic DMA error, watchdog warning and ETM trigger through CTI/CTM; verify channel gating/fan-out.
+6. **Linux trace experiment:** enumerate CoreSight devices, capture a workload with perf, inspect AUX data and decode with matching ELF.
+
+## 14. Twenty interview questions
+
+1. Why was boundary scan needed when ICT and bed-of-nails testing existed?
+2. Difference between JTAG and processor debug architecture?
+3. Explain the 16-state TAP and Capture/Shift/Update.
+4. Difference between IR and DR scans?
+5. Why does BYPASS matter in a multi-device chain?
+6. What does BSDL describe?
+7. Why is SWD not equivalent to IEEE boundary scan?
+8. Explain Arm DP/AP.
+9. Difference between invasive debug and non-intrusive trace?
+10. Why does ETM compress instruction-flow information?
+11. What is a trace ID and why must it be unique?
+12. Funnel versus replicator?
+13. Compare ETB, ETF and ETR.
+14. What does CTI/CTM solve?
+15. Why can overflow occur even if average sink bandwidth exceeds average source bandwidth?
+16. How do timestamps correlate CPU and peripheral events?
+17. Why does trace decoding require the exact ELF?
+18. Why might IDCODE work while memory access fails?
+19. How should debug authentication interact with secure lifecycle?
+20. How would you use trace to root-cause an intermittent audio DMA timeout?
+
+## 15. Normative architecture versus implementation examples
+
+| Subject | Normative/public architecture | Implementation-specific |
+|---|---|---|
+| JTAG | IEEE 1149.1 TAP/boundary-scan behavior | IR length, opcodes, pin map, chain topology |
+| SWD | Arm debug transport | Connector, DP revision, access policy |
+| Arm debug | Arm debug architecture | AP count, address map, core features |
+| CoreSight | Component/trace architecture documents | Inventory, ATB width, trace IDs, trigger wiring |
+| ETM | ETM architecture/protocol version | Optional features, filters, timestamp source |
+| TMC | TMC component architecture | RAM depth, modes exposed, ETR memory path |
+| RISC-V debug | Ratified Debug v1.0 | Optional DM features, hart count, custom transport |
+| Linux perf | Linux perf/CoreSight software interface | Kernel config, event syntax, platform topology |
+| OpenOCD | Tool transport/target framework | Board scripts, adapter speed and reset behavior |
 
 ## 16. Authoritative references
 
-### Normative standards and architecture specifications
-- [IEEE 1149.1-1990 — Test Access Port and Boundary-Scan Architecture](https://standards.ieee.org/ieee/1149.1/1727/) — historical first edition; published 21 May 1990. Use the applicable current revision for normative implementation.
-- [IEEE 1500-2022](https://standards.ieee.org/ieee/1500/7704/) — embedded core testability; published 12 Oct 2022, superseding 1500-2005.
-- [RISC-V External Debug Support specification](https://docs.riscv.org/reference/debug/) — Debug Module, abstract commands, program buffer and transport-independent architecture.
-- [Arm CoreSight Architecture and component documentation](https://developer.arm.com/Architectures/CoreSight) — use the exact architecture/component revision implemented in the SoC.
+1. [IEEE SA — IEEE 1149.1-1990](https://standards.ieee.org/ieee/1149.1/1727/) — board approval 15 February 1990; publication 21 May 1990.
+2. [IEEE SA — IEEE 1149.1-2013](https://standards.ieee.org/ieee/1149.1/10977/) — TAP, boundary-scan and description-language architecture.
+3. [IEEE 1149.1-2001 introduction](https://ftp.libre-soc.org/JTAG_IEEE-Std-1149.1-2001.pdf) — JETAG/JTAG development from 1985 through the 1990 standard.
+4. [Arm — Introducing CoreSight Debug and Trace](https://documentation-service.arm.com/static/68c839cccccf2a55170181e4) — trace sources, ATB capture, funnel, replicator and sinks.
+5. [Arm CoreSight Technical Introduction](https://documentation-service.arm.com/static/5f218986500e883ab8e7558f) — ETM generations and trace architecture concepts.
+6. [Linux CoreSight documentation](https://docs.kernel.org/trace/coresight/index.html) — topology, sources, links, sinks, CTI and perf.
+7. [Linux CoreSight perf](https://www.kernel.org/doc/html/latest/trace/coresight/coresight-perf.html) — recording and decoding.
+8. [Linux CTI/CTM](https://docs.kernel.org/trace/coresight/coresight-ect.html) — cross-trigger architecture.
+9. [OpenOCD Debug Adapter Configuration](https://www.openocd.org/doc/html/Debug-Adapter-Configuration.html) — JTAG and SWD transports.
+10. [RISC-V Debug v1.0](https://docs.riscv.org/reference/debug/v1.0/) — ratified 21 February 2025.
+11. [RISC-V DTM chapter](https://docs.riscv.org/reference/debug/v1.0/dtm.html) — TAP-based DMI access.
+12. [Linaro OpenCSD](https://github.com/Linaro/OpenCSD) — open-source CoreSight trace decoder.
 
-### Official architecture and tool documentation
-- [Arm: Introducing CoreSight debug and trace](https://documentation-service.arm.com/static/68c839cccccf2a55170181e4) — source, ATB, funnel, replicator, ETB and TPIU overview.
-- [Arm Embedded Trace Router Architecture Specification](https://documentation-service.arm.com/static/5f8ff6b9f86e16515cdbfde3) — ETR and self-hosted/external trace capture.
-- [OpenOCD Debug Adapter Configuration](https://www.openocd.org/doc/html/Debug-Adapter-Configuration.html) — JTAG TAP and SWD transport setup.
-- [OpenOCD project documentation](https://openocd.org/doc/html/) — target, adapter and GDB server workflow.
-- [Texas Instruments application note SCTA038](https://www.ti.com/lit/an/scta038/scta038.pdf) — historical context for the boundary-scan access problem and JTAG standardization.
-- [IEEE 1149.1 overview and BSDL background](https://www.jtag.com/boundary-scan/) — explanatory industry overview; not a substitute for the standard.
+## 17. Session takeaways
 
-### Classification of claims
-- **Normative:** IEEE 1149.1, IEEE 1500, RISC-V Debug and applicable Arm architecture specifications.
-- **Documented implementation architecture:** Arm CoreSight component guides and OpenOCD transport/tool documentation.
-- **Historical context:** TI's published boundary-scan history note and IEEE standard publication metadata.
-- **Engineering interpretation:** trade-off explanations, generic diagrams, calculations and debug recommendations in this lesson.
+- JTAG began as a board-level test-access solution; its TAP later became a convenient transport for other on-chip functions.
+- SWD reduces debug pin count but does not provide boundary scan.
+- Interactive debug changes system execution; trace preserves execution history with less intrusion.
+- CoreSight is a configurable trace ecosystem, not one monolithic block.
+- Funnel arbitration, trace IDs, sink backpressure, buffer depth and memory access determine whether trace remains useful under real load.
+- Debug authentication and lifecycle policy must be designed into the SoC from the beginning.
+- The useful result is not merely a large trace file; it is a synchronized, decodable, correctly attributed record with matching software and system metadata.
 
----
-
-**Next — Session 33: Accelerator IP Architecture.** GPU/NPU/DSP compute pipelines, command queues, local SRAM, DMA, cache/coherency, interrupts, power/performance, programming models, verification and post-silicon characterization.
+**Next:** Lesson 33 — Accelerator IP Architecture: GPU/NPU/DSP compute pipelines, command queues, local SRAM, DMA, cache/coherency, interrupts, power/performance, programming models, verification and post-silicon characterization.

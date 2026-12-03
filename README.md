@@ -91,7 +91,8 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 28-soundwire-hda-audio-controllers-streams-dma-silicon-debug.md
     ├── 29-display-controller-pipeline-drm-kms-hdmi-dp-dsi-silicon-debug.md
     ├── 30-camera-csi2-isp-dphy-cphy-v4-2-silicon-debug.md
-    └── 31-soc-security-root-of-trust-secure-boot-crypto-firewalls-silicon-validation.md
+    ├── 31-soc-security-root-of-trust-secure-boot-crypto-firewalls-silicon-validation.md
+    └── 32-debug-trace-architecture-jtag-swd-coresight-etm-silicon-observability.md
 ~~~
 
 ## Current progress

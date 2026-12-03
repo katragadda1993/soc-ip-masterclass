@@ -38,6 +38,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 30. [Lesson 30 — Camera Subsystem Architecture: MIPI CSI-2, D-PHY/C-PHY, ISP, DMA and Silicon Debug](lessons/30-camera-csi2-isp-dphy-cphy-v4-2-silicon-debug.md)
 
 31. [Lesson 31 — SoC Security Architecture: Root of Trust, Secure Boot, Crypto, Isolation and Silicon Validation](lessons/31-soc-security-root-of-trust-secure-boot-crypto-firewalls-silicon-validation.md)
+32. [Lesson 32 — Debug and Trace Architecture: JTAG, SWD, CoreSight, ETM, Trace Fabric and Silicon Observability](lessons/32-debug-trace-architecture-jtag-swd-coresight-etm-silicon-observability.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -95,8 +96,8 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 
 ## Current progress
 
-- Completed: Lessons 01–31.
-- Next: [Lesson 32 — Debug and Trace Architecture](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–32.
+- Next: [Lesson 33 — Accelerator IP Architecture](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

@@ -93,6 +93,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 27 — I²S and TDM Audio Interfaces: Framing, Clocks, Slots, DMA and Silicon Validation ([lesson](lessons/27-i2s-tdm-audio-interfaces-clocking-dma-silicon-validation.md))
 - [x] 28 — SoundWire and Intel High Definition Audio: Multi-drop Audio, Codec Discovery, Streams, DMA and Silicon Debug ([lesson](lessons/28-soundwire-hda-audio-controllers-streams-dma-silicon-debug.md))
 - [x] 29 — Display Controller Architecture: Pipeline, Timing, Framebuffer DMA, DRM/KMS and Silicon Debug ([lesson](lessons/29-display-controller-pipeline-drm-kms-hdmi-dp-dsi-silicon-debug.md))
+- [x] 30 — Camera Subsystem: MIPI CSI-2, D-PHY/C-PHY, ISP, DMA and Silicon Debug ([lesson](lessons/30-camera-csi2-isp-dphy-cphy-v4-2-silicon-debug.md))
 
 ## Next lesson
 

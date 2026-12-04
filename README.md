@@ -93,13 +93,15 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 29-display-controller-pipeline-drm-kms-hdmi-dp-dsi-silicon-debug.md
     ├── 30-camera-csi2-isp-dphy-cphy-v4-2-silicon-debug.md
     ├── 31-soc-security-root-of-trust-secure-boot-crypto-firewalls-silicon-validation.md
-    └── 32-debug-trace-architecture-jtag-swd-coresight-etm-silicon-observability.md
+    ├── 32-debug-trace-architecture-jtag-swd-coresight-etm-silicon-observability.md
+    ├── 33-accelerator-ip-gpu-dsp-npu-memory-dataflow-dma-silicon-validation.md
+    └── 34-phy-serdes-pll-cdr-equalization-training-ber-silicon-characterization.md
 ~~~
 
 ## Current progress
 
-- Completed: Lessons 01–33.
-- Next: [Lesson 34 — PHY and SerDes Architecture](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–34.
+- Next: [Lesson 35 — Full SoC Integration](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

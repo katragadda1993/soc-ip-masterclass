@@ -40,6 +40,8 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 31. [Lesson 31 — SoC Security Architecture: Root of Trust, Secure Boot, Crypto, Isolation and Silicon Validation](lessons/31-soc-security-root-of-trust-secure-boot-crypto-firewalls-silicon-validation.md)
 32. [Lesson 32 — Debug and Trace Architecture: JTAG, SWD, CoreSight, ETM, Trace Fabric and Silicon Observability](lessons/32-debug-trace-architecture-jtag-swd-coresight-etm-silicon-observability.md)
 33. [Lesson 33 — Accelerator IP Architecture: GPU, DSP, NPU, Dataflow, DMA and Silicon Validation](lessons/33-accelerator-ip-gpu-dsp-npu-memory-dataflow-dma-silicon-validation.md)
+34. [Lesson 34 — PHY and SerDes Architecture: PLL/CDR, Equalization, Training, BER and Silicon Characterization](lessons/34-phy-serdes-pll-cdr-equalization-training-ber-silicon-characterization.md)
+35. [Lesson 35 — Full SoC Integration: Address Map, NoC, Coherency, Clock/Reset/Power and Bring-up](lessons/35-full-soc-integration-address-map-noc-coherency-clock-reset-power-bringup.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -95,13 +97,14 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 31-soc-security-root-of-trust-secure-boot-crypto-firewalls-silicon-validation.md
     ├── 32-debug-trace-architecture-jtag-swd-coresight-etm-silicon-observability.md
     ├── 33-accelerator-ip-gpu-dsp-npu-memory-dataflow-dma-silicon-validation.md
-    └── 34-phy-serdes-pll-cdr-equalization-training-ber-silicon-characterization.md
+    ├── 34-phy-serdes-pll-cdr-equalization-training-ber-silicon-characterization.md
+    └── 35-full-soc-integration-address-map-noc-coherency-clock-reset-power-bringup.md
 ~~~
 
 ## Current progress
 
-- Completed: Lessons 01–34.
-- Next: [Lesson 35 — Full SoC Integration](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–35.
+- Next: [Lesson 36 — Verification Masterclass](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

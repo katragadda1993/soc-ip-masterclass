@@ -104,8 +104,8 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 
 ## Current progress
 
-- Completed: Lessons 01–36.
-- Next: [Lesson 37 — Post-Silicon Validation Masterclass](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–37.
+- Next: [Lesson 38 — Complete SoC Engineering Capstone](CURRICULUM.md#curriculum-roadmap).
 
 ## Contribution and source discipline
 

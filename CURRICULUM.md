@@ -59,7 +59,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 | 34 | PHY and SerDes | Historical parallel-to-serial evolution; controller/PCS/PMA/PMD boundaries; TX encoder/scrambler, gearbox, serializer, driver and FIR taps; RX termination, AFE, CTLE, sampler, CDR, DFE, deserializer and lane deskew; NRZ/PAM4, UI/symbol/bit rate, coding and FEC; channel insertion/return loss, S-parameters, crosstalk, ISI, RJ/DJ and supply-induced jitter; PLL/CDR clock domains and CDC; generic training/calibration sequence with protocol-specific PCIe/USB/Ethernet/UFS/MIPI examples; reset/refclock/rail/power sequencing; lane bonding, polarity and repair; BER confidence, eye margin, PRBS and throughput calculations; illustrative register groups and safe firmware sequence; UVM/SVA, analog/mixed-signal verification, PVT, compliance, BERT/scope/VNA/TDR and silicon failure analysis |
 | 35 | Full SoC integration | Historical move from board-level buses to reusable on-chip fabrics; AMBA evolution from AXI/ACE to CHI; IP integration contracts and configuration/errata control; top-level CPU/DSP/GPU/NPU/media/storage/IO architecture; address domains, decode, apertures and example physical map; coherent versus non-coherent initiators, ACE/CHI concepts, DMA ownership, IOVA/SMMU stream IDs, cache maintenance and fences; AXI/NoC topology, bridge/width/clock conversion, outstanding limits, deadlock and error propagation; traffic matrix, display/camera/audio/NPU/PCIe/Ethernet bandwidth calculations, QoS, service latency and FIFO margins; clock graph, PLL/CDC and safe switching; reset dependency, drain/quiesce, reset-cause and RDC; power domains, UPF intent, isolation, retention, level shifting and wake; boot/firmware/device-tree/register ABI; GIC interrupt mapping, security/firewall matrix, fault containment; IP/subsystem/fabric/full-chip verification, SVA/UVM/formal/CDC/RDC/power-aware checks, concurrent stress, fault injection, six labs, interview questions and silicon bring-up/triage |
 | 36 | Verification masterclass | UVM, assertions, formal, coverage closure, CDC/RDC, emulation and FPGA prototyping |
-| 37 | Post-silicon validation | Bring-up, test plans, characterization, performance counters, trace and failure triage |
+| 37 | Post-silicon validation | First power-on, rail/clock/reset sequencing, boot and DDR training, IP/interface smoke and compliance, DMA/coherency, performance counters, worst-case latency/FIFO service gaps, PVT characterization, BER/margin confidence, hypothesis-driven failure isolation, automation/evidence bundles, errata and silicon signoff |
 | 38 | Capstone | Build a reference SoC architecture, integration checklist, verification plan and debug playbook |
 
 ## Session status
@@ -103,7 +103,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 
 ## Next lesson
 
-**Session 37 — Post-Silicon Validation Masterclass:** turn pre-silicon assumptions into measurable board-level and silicon evidence through bring-up, characterization, performance counters, trace and root-cause analysis.
+**Session 38 — Complete SoC Engineering Capstone:** produce one coherent reference architecture and engineering release package covering IP contracts, address map, clocks/resets/power, DMA/coherency/security, verification, post-silicon validation, characterization, failure triage and signoff.
 
 ## Reference design philosophy
 

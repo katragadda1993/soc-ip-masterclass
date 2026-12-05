@@ -42,6 +42,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 33. [Lesson 33 — Accelerator IP Architecture: GPU, DSP, NPU, Dataflow, DMA and Silicon Validation](lessons/33-accelerator-ip-gpu-dsp-npu-memory-dataflow-dma-silicon-validation.md)
 34. [Lesson 34 — PHY and SerDes Architecture: PLL/CDR, Equalization, Training, BER and Silicon Characterization](lessons/34-phy-serdes-pll-cdr-equalization-training-ber-silicon-characterization.md)
 35. [Lesson 35 — Full SoC Integration: Address Map, NoC, Coherency, Clock/Reset/Power and Bring-up](lessons/35-full-soc-integration-address-map-noc-coherency-clock-reset-power-bringup.md)
+36. [Lesson 36 — Verification Masterclass: UVM, SVA, Formal, Coverage, CDC/RDC and Full-Chip Signoff](lessons/36-verification-masterclass-uvm-sva-formal-coverage-cdc-rdc-emulation.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 

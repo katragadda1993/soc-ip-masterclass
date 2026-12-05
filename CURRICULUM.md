@@ -60,7 +60,7 @@ Historical claims must be sourced and dated. Distinguish normative specification
 | 35 | Full SoC integration | Historical move from board-level buses to reusable on-chip fabrics; AMBA evolution from AXI/ACE to CHI; IP integration contracts and configuration/errata control; top-level CPU/DSP/GPU/NPU/media/storage/IO architecture; address domains, decode, apertures and example physical map; coherent versus non-coherent initiators, ACE/CHI concepts, DMA ownership, IOVA/SMMU stream IDs, cache maintenance and fences; AXI/NoC topology, bridge/width/clock conversion, outstanding limits, deadlock and error propagation; traffic matrix, display/camera/audio/NPU/PCIe/Ethernet bandwidth calculations, QoS, service latency and FIFO margins; clock graph, PLL/CDC and safe switching; reset dependency, drain/quiesce, reset-cause and RDC; power domains, UPF intent, isolation, retention, level shifting and wake; boot/firmware/device-tree/register ABI; GIC interrupt mapping, security/firewall matrix, fault containment; IP/subsystem/fabric/full-chip verification, SVA/UVM/formal/CDC/RDC/power-aware checks, concurrent stress, fault injection, six labs, interview questions and silicon bring-up/triage |
 | 36 | Verification masterclass | UVM, assertions, formal, coverage closure, CDC/RDC, emulation and FPGA prototyping |
 | 37 | Post-silicon validation | First power-on, rail/clock/reset sequencing, boot and DDR training, IP/interface smoke and compliance, DMA/coherency, performance counters, worst-case latency/FIFO service gaps, PVT characterization, BER/margin confidence, hypothesis-driven failure isolation, automation/evidence bundles, errata and silicon signoff |
-| 38 | Capstone | Build a reference SoC architecture, integration checklist, verification plan and debug playbook |
+| 38 | Complete SoC engineering capstone | Product requirements and acceptance criteria; heterogeneous reference architecture; IP inventory and integration contracts; address map/register ABI; AXI/NoC/coherency/IOMMU/DMA ownership; DDR bandwidth, QoS and worst-case latency budgets; clock/reset/power dependency and recovery; secure boot and security matrix; firmware/device-tree/driver handoff; cross-IP UVM/SVA/formal/CDC/RDC and fault-injection plan; emulation/FPGA and concurrent workload strategy; post-silicon bring-up, PVT/PHY/performance characterization, evidence bundles, root-cause analysis, release gates, waivers and residual-risk signoff |
 
 ## Session status
 
@@ -103,9 +103,13 @@ Historical claims must be sourced and dated. Distinguish normative specification
 
 - [x] 37 — Post-Silicon Validation Masterclass: Bring-up, Characterization, Performance and Root-Cause Debug ([lesson](lessons/37-post-silicon-validation-bringup-characterization-debug-signoff.md))
 
-## Next lesson
+## Session status
 
-**Session 38 — Complete SoC Engineering Capstone:** produce one coherent reference architecture and engineering release package covering IP contracts, address map, clocks/resets/power, DMA/coherency/security, verification, post-silicon validation, characterization, failure triage and signoff.
+- [x] 38 — Complete SoC Engineering Capstone ([lesson](lessons/38-complete-soc-engineering-capstone-reference-design-integration-verification-silicon-signoff.md))
+
+## Curriculum completion
+
+**Sessions 01–38 are complete.** Lesson 38 is the final synthesis capstone. The repository is now a complete 38-lesson reference path from SoC fundamentals through protocol/IP architecture, integration, verification and post-silicon engineering. Future updates should add errata, corrections, new specification revisions or clearly labeled optional advanced modules without renumbering the completed core curriculum.
 
 ## Reference design philosophy
 

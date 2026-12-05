@@ -99,10 +99,11 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 33 — Accelerator IP Architecture: GPU, DSP and NPU ([lesson](lessons/33-accelerator-ip-gpu-dsp-npu-memory-dataflow-dma-silicon-validation.md))
 - [x] 34 — PHY and SerDes Architecture ([lesson](lessons/34-phy-serdes-pll-cdr-equalization-training-ber-silicon-characterization.md))
 - [x] 35 — Full SoC Integration Architecture ([lesson](lessons/35-full-soc-integration-address-map-noc-coherency-clock-reset-power-bringup.md))
+- [x] 36 — Verification Masterclass: UVM, SVA, Formal, Coverage, CDC/RDC and Full-Chip Signoff ([lesson](lessons/36-verification-masterclass-uvm-sva-formal-coverage-cdc-rdc-emulation.md))
 
 ## Next lesson
 
-**Session 36 — Verification Masterclass:** build a layered verification strategy for the integrated SoC using UVM, assertions, formal methods, coverage closure, CDC/RDC, power-aware verification, emulation and FPGA prototyping.
+**Session 37 — Post-Silicon Validation Masterclass:** turn pre-silicon assumptions into measurable board-level and silicon evidence through bring-up, characterization, performance counters, trace and root-cause analysis.
 
 ## Reference design philosophy
 

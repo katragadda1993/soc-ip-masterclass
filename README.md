@@ -44,6 +44,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 35. [Lesson 35 — Full SoC Integration: Address Map, NoC, Coherency, Clock/Reset/Power and Bring-up](lessons/35-full-soc-integration-address-map-noc-coherency-clock-reset-power-bringup.md)
 36. [Lesson 36 — Verification Masterclass: UVM, SVA, Formal, Coverage, CDC/RDC and Full-Chip Signoff](lessons/36-verification-masterclass-uvm-sva-formal-coverage-cdc-rdc-emulation.md)
 37. [Lesson 37 — Post-Silicon Validation: First Power-On, DDR/PHY Bring-up, Interface Validation, Characterization and Root-Cause Debug](lessons/37-post-silicon-validation-bringup-characterization-debug-signoff.md)
+38. [Lesson 38 — Complete SoC Engineering Capstone: Reference Architecture, Integration, Verification and Silicon Signoff](lessons/38-complete-soc-engineering-capstone-reference-design-integration-verification-silicon-signoff.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -107,8 +108,8 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 
 ## Current progress
 
-- Completed: Lessons 01–37.
-- Next: [Lesson 38 — Complete SoC Engineering Capstone](CURRICULUM.md#curriculum-roadmap).
+- Completed: Lessons 01–38.
+- Curriculum status: Complete. The capstone is the final synthesis lesson; future revisions should be treated as maintenance, errata or optional advanced extensions.
 
 ## Contribution and source discipline
 

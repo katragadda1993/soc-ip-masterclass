@@ -101,6 +101,8 @@ Historical claims must be sourced and dated. Distinguish normative specification
 - [x] 35 — Full SoC Integration Architecture ([lesson](lessons/35-full-soc-integration-address-map-noc-coherency-clock-reset-power-bringup.md))
 - [x] 36 — Verification Masterclass: UVM, SVA, Formal, Coverage, CDC/RDC and Full-Chip Signoff ([lesson](lessons/36-verification-masterclass-uvm-sva-formal-coverage-cdc-rdc-emulation.md))
 
+- [x] 37 — Post-Silicon Validation Masterclass: Bring-up, Characterization, Performance and Root-Cause Debug ([lesson](lessons/37-post-silicon-validation-bringup-characterization-debug-signoff.md))
+
 ## Next lesson
 
 **Session 38 — Complete SoC Engineering Capstone:** produce one coherent reference architecture and engineering release package covering IP contracts, address map, clocks/resets/power, DMA/coherency/security, verification, post-silicon validation, characterization, failure triage and signoff.

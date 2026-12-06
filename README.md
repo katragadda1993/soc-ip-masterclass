@@ -51,6 +51,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 42. [Lesson 42 — Advanced Packaging: 2.5D and 3D IC](lessons/42-advanced-packaging-2-5d-3d-ic.md)
 43. [Lesson 43 — Advanced Coherent NoC: Directory, Snoop Filters, Deadlock and QoS](lessons/43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md)
 44. [Lesson 44 — Advanced RISC-V Systems: Privileged Architecture, Virtual Memory, AIA, Vectors and Linux Bring-up](lessons/44-advanced-risc-v-systems-privileged-architecture-linux-bringup.md)
+45. [Lesson 45 — AI Accelerator Architecture for Transformers: Dataflow, Memory, Runtime and Silicon Performance](lessons/45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -117,7 +118,9 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 40-cxl-architecture-memory-expansion-pooling-coherency.md
     ├── 41-hbm-architecture-phy-controller-silicon-characterization.md
     ├── 42-advanced-packaging-2-5d-3d-ic.md
-    └── 43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md
+    ├── 43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md
+    ├── 44-advanced-risc-v-systems-privileged-architecture-linux-bringup.md
+    └── 45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md
 ~~~
 
 ## Current progress

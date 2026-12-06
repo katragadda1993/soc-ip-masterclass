@@ -143,7 +143,7 @@ Phase II extends the completed core curriculum. It focuses on multi-die systems,
 - [x] 46 — Hardware Security and Silicon Trust ([lesson](lessons/46-hardware-security-silicon-trust.md))
 - [ ] 47 — Advanced DFT and Manufacturing Test
 - [ ] 48 — Advanced Low-Power and Power Integrity
-- [ ] 49 — Silicon Reliability and Performance Characterization
+- [x] 49 — Silicon Reliability and Performance Characterization ([lesson](lessons/49-silicon-reliability-performance-characterization.md))
 - [ ] 50 — Multi-Die SoC Engineering Capstone
 
 **Current status:** 45 sessions published across the core and advanced tracks. The core 38-session curriculum is complete; Phase II is active. Sessions 39–46 are complete; next is Session 47 — Advanced DFT and Manufacturing Test.
@@ -174,3 +174,13 @@ The original Sessions 01–38 remain the completed core curriculum. Sessions 39�
 Session 48 lesson: [Advanced Low-Power and Power Integrity](lessons/48-advanced-low-power-power-integrity-dvfs-upf-ir-drop.md).
 
 The original Sessions 01–38 remain complete and unchanged. Phase II advances one sequential lesson per publication.
+
+
+## Phase II progress — updated after Session 49
+
+- Sessions 39–49: complete and published.
+- Session 50: next — Multi-Die SoC Engineering Capstone.
+
+Session 49 lesson: [Silicon Reliability and Performance Characterization](lessons/49-silicon-reliability-performance-characterization.md).
+
+The original Sessions 01–38 remain complete and unchanged. Session 50 is the final Phase II capstone.

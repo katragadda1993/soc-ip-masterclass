@@ -106,10 +106,47 @@ Historical claims must be sourced and dated. Distinguish normative specification
 ## Session status
 
 - [x] 38 — Complete SoC Engineering Capstone ([lesson](lessons/38-complete-soc-engineering-capstone-reference-design-integration-verification-silicon-signoff.md))
+- [x] 39 — Chiplet Architecture and UCIe 4.0 ([lesson](lessons/39-chiplet-architecture-ucie-4-die-to-die-phy-package-codesign-silicon-debug.md))
 
-## Curriculum completion
+## Core curriculum completion
 
-**Sessions 01–38 are complete.** Lesson 38 is the final synthesis capstone. The repository is now a complete 38-lesson reference path from SoC fundamentals through protocol/IP architecture, integration, verification and post-silicon engineering. Future updates should add errata, corrections, new specification revisions or clearly labeled optional advanced modules without renumbering the completed core curriculum.
+**Sessions 01–38 are complete.** Lesson 38 remains the final synthesis capstone of the original Basics-to-Masterclass track. The original 38-session sequence is preserved without renumbering.
+
+## Phase II — Advanced SoC Architecture and Emerging Silicon Technologies
+
+Phase II extends the completed core curriculum. It focuses on multi-die systems, advanced memory/interconnect, packaging, AI compute, security, DFT and reliability. Session numbers continue sequentially from 39.
+
+| Session | Module | Coverage |
+|---:|---|---|
+| 39 | Chiplet Architecture and UCIe 4.0 | Chiplet partitioning; MCM, 2.5D interposer, embedded bridge and 3D hybrid bonding; UCIe protocol/adapter/PHY layers; PCIe/CXL/streaming/raw mappings; UCIe.mem; link training and recovery; package SI/PI, address/coherency, reset/power, security, known-good-die, DFT, bandwidth calculations and silicon debug |
+| 40 | CXL Architecture | CXL.io, CXL.cache and CXL.mem; host/device topology; Type 1/2/3 device models; HDM decoders; memory expansion and pooling; coherency, ordering, RAS, IDE/security, enumeration, firmware, Linux integration and validation |
+| 41 | HBM Architecture and Controller | HBM generations and stack organization; channels/pseudochannels; command/address and data paths; PHY/controller; TSV and microbump integration; refresh, ECC, repair, bandwidth, thermal constraints, training and silicon characterization |
+| 42 | Advanced Packaging: 2.5D and 3D IC | CoWoS, silicon interposer, RDL, EMIB, fan-out, TSV, microbumps and hybrid bonding; package design rules; warpage, stress, underfill, thermal paths, power delivery, assembly yield, inspection and failure analysis |
+| 43 | Advanced Coherent NoC | Distributed home agents; directory/snoop filters; coherent routing; virtual channels; deadlock avoidance; QoS, congestion and fairness; multi-die coherence; latency modeling, performance counters and verification |
+| 44 | Advanced RISC-V Systems | Privileged architecture; Sv39/Sv48 translation; PMP/PMA; AIA and IMSIC; vector extension; custom extensions; cache coherence, debug, interrupt/exception flows, Linux bring-up and verification |
+| 45 | AI Accelerator Architecture: Transformers | Attention and matrix multiplication; dataflow and tiling; KV cache; quantization; sparsity; SRAM/HBM hierarchy; NoC/DMA; compiler/runtime/driver contract; TOPS, tokens/s, arithmetic intensity and thermal/power limits |
+| 46 | Hardware Security and Silicon Trust | Side-channel analysis; fault injection; secure boot and attestation; chiplet trust; key management; debug lifecycle; secure interconnect; threat modeling, countermeasures and validation |
+| 47 | Advanced DFT and Manufacturing Test | Scan architecture; ATPG; stuck-at and transition faults; MBIST/LBIST; memory repair; boundary scan; die-to-die test; known-good-die; package test; yield learning and silicon diagnosis |
+| 48 | Advanced Low-Power and Power Integrity | Dynamic/leakage power; DVFS; clock/power domain architecture; UPF; IR drop, electromigration, inrush and decoupling; power sequencing; thermal throttling; power-aware verification and lab measurement |
+| 49 | Silicon Reliability and Performance Characterization | PVT corners; aging; BTI/HCI/EM; voltage/frequency margin; thermal behavior; BER and link margin; RAS; telemetry; stress testing; failure analysis and lifetime modeling |
+| 50 | Multi-Die SoC Engineering Capstone | Complete chiplet-based SoC architecture; package and protocol selection; CXL/HBM/UCIe; address/coherency/security; clocks/resets/power; verification, DFT, bring-up, characterization, cost/yield trade-offs and release signoff |
+
+### Phase II session status
+
+- [x] 39 — Chiplet Architecture and UCIe 4.0 ([lesson](lessons/39-chiplet-architecture-ucie-4-die-to-die-phy-package-codesign-silicon-debug.md))
+- [ ] 40 — CXL Architecture: Memory Expansion, Pooling and Coherency
+- [ ] 41 — HBM Architecture, PHY and Controller
+- [ ] 42 — Advanced Packaging: 2.5D and 3D IC
+- [ ] 43 — Advanced Coherent NoC
+- [ ] 44 — Advanced RISC-V Systems
+- [ ] 45 — AI Accelerator Architecture: Transformers
+- [ ] 46 — Hardware Security and Silicon Trust
+- [ ] 47 — Advanced DFT and Manufacturing Test
+- [ ] 48 — Advanced Low-Power and Power Integrity
+- [ ] 49 — Silicon Reliability and Performance Characterization
+- [ ] 50 — Multi-Die SoC Engineering Capstone
+
+**Current status:** 39 sessions published across the core and advanced tracks. The core 38-session curriculum is complete; Phase II is active.
 
 ## Reference design philosophy
 

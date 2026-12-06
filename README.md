@@ -149,3 +149,14 @@ The original 38-session foundation remains complete and unchanged. Phase II exte
 ## License
 
 The repository currently contains a root-level MIT LICENSE. Unless a later commit explicitly introduces per-directory licensing, repository contributions are covered by that existing license. Preserve required third-party notices and do not add material whose license is incompatible.
+
+
+## Phase II progress — updated after Session 48
+
+- Sessions 39–48: complete and published.
+- Session 49: next — Silicon Reliability and Performance Characterization.
+- Session 50: Multi-Die SoC Engineering Capstone.
+
+Session 48 lesson: [Advanced Low-Power and Power Integrity](lessons/48-advanced-low-power-power-integrity-dvfs-upf-ir-drop.md).
+
+The original Sessions 01–38 remain the completed core curriculum. Phase II continues sequentially without renumbering or replacing earlier lessons.

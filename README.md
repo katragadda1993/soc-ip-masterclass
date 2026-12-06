@@ -45,6 +45,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 36. [Lesson 36 — Verification Masterclass: UVM, SVA, Formal, Coverage, CDC/RDC and Full-Chip Signoff](lessons/36-verification-masterclass-uvm-sva-formal-coverage-cdc-rdc-emulation.md)
 37. [Lesson 37 — Post-Silicon Validation: First Power-On, DDR/PHY Bring-up, Interface Validation, Characterization and Root-Cause Debug](lessons/37-post-silicon-validation-bringup-characterization-debug-signoff.md)
 38. [Lesson 38 — Complete SoC Engineering Capstone: Reference Architecture, Integration, Verification and Silicon Signoff](lessons/38-complete-soc-engineering-capstone-reference-design-integration-verification-silicon-signoff.md)
+39. [Lesson 39 — Chiplet Architecture and UCIe 4.0: Die-to-Die PHY, Protocol Mapping, Package Co-Design and Silicon Debug](lessons/39-chiplet-architecture-ucie-4-die-to-die-phy-package-codesign-silicon-debug.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -103,13 +104,19 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 34-phy-serdes-pll-cdr-equalization-training-ber-silicon-characterization.md
     ├── 35-full-soc-integration-address-map-noc-coherency-clock-reset-power-bringup.md
     ├── 36-verification-masterclass-uvm-sva-formal-coverage-cdc-rdc-emulation.md
-    └── 37-post-silicon-validation-bringup-characterization-debug-signoff.md
+    ├── 37-post-silicon-validation-bringup-characterization-debug-signoff.md
+    ├── 38-complete-soc-engineering-capstone-reference-design-integration-verification-silicon-signoff.md
+    └── 39-chiplet-architecture-ucie-4-die-to-die-phy-package-codesign-silicon-debug.md
 ~~~
 
 ## Current progress
 
-- Completed: Lessons 01–38.
-- Curriculum status: Complete. The capstone is the final synthesis lesson; future revisions should be treated as maintenance, errata or optional advanced extensions.
+- Core curriculum: Lessons 01–38 complete.
+- Phase II advanced curriculum: Session 39 complete; Sessions 40–50 planned.
+- Current track: Advanced SoC Architecture and Emerging Silicon Technologies.
+- Next: Session 40 — CXL Architecture: Memory Expansion, Pooling and Coherency.
+
+The original 38-session foundation remains complete and unchanged. Phase II extends it with clearly numbered advanced modules.
 
 ## Contribution and source discipline
 

@@ -160,3 +160,13 @@ The repository currently contains a root-level MIT LICENSE. Unless a later commi
 Session 48 lesson: [Advanced Low-Power and Power Integrity](lessons/48-advanced-low-power-power-integrity-dvfs-upf-ir-drop.md).
 
 The original Sessions 01–38 remain the completed core curriculum. Phase II continues sequentially without renumbering or replacing earlier lessons.
+
+
+## Phase II progress — updated after Session 49
+
+- Sessions 39–49: complete and published.
+- Session 50: next — Multi-Die SoC Engineering Capstone.
+
+Session 49 lesson: [Silicon Reliability and Performance Characterization](lessons/49-silicon-reliability-performance-characterization.md).
+
+The original Sessions 01–38 remain complete and unchanged. Phase II continues sequentially; Session 50 is the final capstone.

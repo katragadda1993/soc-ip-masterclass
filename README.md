@@ -56,6 +56,8 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
+47. [Lesson 47 — Advanced DFT and Manufacturing Test: Scan, ATPG, MBIST, 3D Test and Yield Learning](lessons/47-advanced-dft-manufacturing-test-scan-atpg-mbist-3d-test-yield.md)
+
 45. [Lesson 45 — AI Accelerator Architecture for Transformers: Dataflow, Memory, Runtime and Silicon Performance](lessons/45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md)
 
 ## How each lesson is taught
@@ -122,15 +124,16 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md
     ├── 44-advanced-risc-v-systems-privileged-architecture-linux-bringup.md
     ├── 45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md
-    └── 46-hardware-security-silicon-trust.md
+    ├── 46-hardware-security-silicon-trust.md
+    └── 47-advanced-dft-manufacturing-test-scan-atpg-mbist-3d-test-yield.md
 ~~~
 
 ## Current progress
 
 - Core curriculum: Lessons 01–38 complete.
-- Phase II advanced curriculum: Sessions 39–46 complete; Sessions 47–50 planned.
+- Phase II advanced curriculum: Sessions 39–47 complete; Sessions 48–50 planned.
 - Current track: Advanced SoC Architecture and Emerging Silicon Technologies.
-- Next: Session 47 — Advanced DFT and Manufacturing Test.
+- Next: Session 48 — Advanced Low-Power and Power Integrity.
 
 The original 38-session foundation remains complete and unchanged. Phase II extends it with clearly numbered advanced modules.
 

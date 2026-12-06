@@ -170,3 +170,12 @@ The original Sessions 01–38 remain the completed core curriculum. Phase II con
 Session 49 lesson: [Silicon Reliability and Performance Characterization](lessons/49-silicon-reliability-performance-characterization.md).
 
 The original Sessions 01–38 remain complete and unchanged. Phase II continues sequentially; Session 50 is the final capstone.
+
+
+## Phase II — Advanced SoC Architecture and Emerging Silicon Technologies
+
+Sessions 39–50 extend the core 01–38 curriculum. The final capstone is now published:
+
+- [Session 50 — Multi-Die SoC Engineering Capstone](lessons/50-multi-die-soc-engineering-capstone.md) — complete architecture, protocol/package selection, address/coherence/security, clock/reset/power, verification, DFT, bring-up, characterization, cost/yield and release signoff.
+
+**Phase II status:** Sessions 39–50 complete. The sequential curriculum is finished; no next session is pending.

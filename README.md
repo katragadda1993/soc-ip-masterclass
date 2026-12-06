@@ -47,6 +47,8 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 38. [Lesson 38 — Complete SoC Engineering Capstone: Reference Architecture, Integration, Verification and Silicon Signoff](lessons/38-complete-soc-engineering-capstone-reference-design-integration-verification-silicon-signoff.md)
 39. [Lesson 39 — Chiplet Architecture and UCIe 4.0: Die-to-Die PHY, Protocol Mapping, Package Co-Design and Silicon Debug](lessons/39-chiplet-architecture-ucie-4-die-to-die-phy-package-codesign-silicon-debug.md)
 40. [Lesson 40 — CXL Architecture: CXL.io, CXL.cache, CXL.mem, Memory Expansion, Pooling and Silicon Debug](lessons/40-cxl-architecture-memory-expansion-pooling-coherency.md)
+41. [Lesson 41 — HBM Architecture, PHY and Controller](lessons/41-hbm-architecture-phy-controller-silicon-characterization.md)
+42. [Lesson 42 — Advanced Packaging: 2.5D and 3D IC](lessons/42-advanced-packaging-2-5d-3d-ic.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 

@@ -138,8 +138,7 @@ Phase II extends the completed core curriculum. It focuses on multi-die systems,
 - [x] 41 — HBM Architecture, PHY and Controller ([lesson](lessons/41-hbm-architecture-phy-controller-silicon-characterization.md))
 - [x] 42 — Advanced Packaging: 2.5D and 3D IC ([lesson](lessons/42-advanced-packaging-2-5d-3d-ic.md))
 - [x] 43 — Advanced Coherent NoC ([lesson](lessons/43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md))
-- [x] 43 — Advanced Coherent NoC ([lesson](lessons/43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md))
-- [ ] 44 — Advanced RISC-V Systems
+- [x] 44 — Advanced RISC-V Systems ([lesson](lessons/44-advanced-risc-v-systems-privileged-architecture-linux-bringup.md))
 - [ ] 45 — AI Accelerator Architecture: Transformers
 - [ ] 46 — Hardware Security and Silicon Trust
 - [ ] 47 — Advanced DFT and Manufacturing Test
@@ -147,7 +146,7 @@ Phase II extends the completed core curriculum. It focuses on multi-die systems,
 - [ ] 49 — Silicon Reliability and Performance Characterization
 - [ ] 50 — Multi-Die SoC Engineering Capstone
 
-**Current status:** 42 sessions published across the core and advanced tracks. The core 38-session curriculum is complete; Phase II is active. Sessions 39–43 are complete; next is Session 44 — Advanced RISC-V Systems.
+**Current status:** 44 sessions published across the core and advanced tracks. The core 38-session curriculum is complete; Phase II is active. Sessions 39–44 are complete; next is Session 45 — AI Accelerator Architecture: Transformers.
 
 ## Reference design philosophy
 

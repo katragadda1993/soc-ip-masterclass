@@ -52,6 +52,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 43. [Lesson 43 — Advanced Coherent NoC: Directory, Snoop Filters, Deadlock and QoS](lessons/43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md)
 44. [Lesson 44 — Advanced RISC-V Systems: Privileged Architecture, Virtual Memory, AIA, Vectors and Linux Bring-up](lessons/44-advanced-risc-v-systems-privileged-architecture-linux-bringup.md)
 45. [Lesson 45 — AI Accelerator Architecture for Transformers: Dataflow, Memory, Runtime and Silicon Performance](lessons/45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md)
+46. [Lesson 46 — Hardware Security and Silicon Trust: Root of Trust, Attestation, Side Channels and Chiplet Security](lessons/46-hardware-security-silicon-trust.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -120,15 +121,16 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 42-advanced-packaging-2-5d-3d-ic.md
     ├── 43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md
     ├── 44-advanced-risc-v-systems-privileged-architecture-linux-bringup.md
-    └── 45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md
+    ├── 45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md
+    └── 46-hardware-security-silicon-trust.md
 ~~~
 
 ## Current progress
 
 - Core curriculum: Lessons 01–38 complete.
-- Phase II advanced curriculum: Sessions 39–45 complete; Sessions 46–50 planned.
+- Phase II advanced curriculum: Sessions 39–46 complete; Sessions 47–50 planned.
 - Current track: Advanced SoC Architecture and Emerging Silicon Technologies.
-- Next: Session 46 — Hardware Security and Silicon Trust.
+- Next: Session 47 — Advanced DFT and Manufacturing Test.
 
 The original 38-session foundation remains complete and unchanged. Phase II extends it with clearly numbered advanced modules.
 

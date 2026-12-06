@@ -151,3 +151,15 @@ Phase II extends the completed core curriculum. It focuses on multi-die systems,
 ## Reference design philosophy
 
 Use public reference implementations such as OpenTitan, lowRISC Ibex, CVA6, open-source RISC-V SoCs and public vendor documentation to connect theory to real RTL. Clearly label which details are specific to a reference implementation and which are protocol requirements.
+
+
+## Phase II progress — updated after Session 47
+
+- Sessions 39–47: complete and published.
+- Session 48: next — Advanced Low-Power and Power Integrity.
+- Session 49: Silicon Reliability and Performance Characterization.
+- Session 50: Multi-Die SoC Engineering Capstone.
+
+Session 47 lesson: [Advanced DFT and Manufacturing Test](lessons/47-advanced-dft-manufacturing-test-scan-atpg-mbist-3d-test-yield.md).
+
+The original Sessions 01–38 remain the completed core curriculum. Sessions 39–50 extend the track without renumbering or replacing earlier lessons.

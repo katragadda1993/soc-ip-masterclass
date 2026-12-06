@@ -184,3 +184,27 @@ The original Sessions 01–38 remain complete and unchanged. Phase II advances o
 Session 49 lesson: [Silicon Reliability and Performance Characterization](lessons/49-silicon-reliability-performance-characterization.md).
 
 The original Sessions 01–38 remain complete and unchanged. Session 50 is the final Phase II capstone.
+
+
+## Phase II completion — Sessions 39–50
+
+The advanced architecture sequence is complete. The final capstone integrates chiplets/UCIe, CXL, HBM, advanced packaging, coherent NoC, RISC-V, transformer accelerators, silicon trust, DFT, power integrity and reliability into a single system-level engineering exercise.
+
+| Session | Module | Status |
+|---:|---|---|
+| 39 | Chiplet Architecture and UCIe 4.0 | Complete |
+| 40 | CXL Architecture | Complete |
+| 41 | HBM Architecture, PHY and Controller | Complete |
+| 42 | Advanced Packaging: 2.5D and 3D IC | Complete |
+| 43 | Advanced Coherent NoC | Complete |
+| 44 | Advanced RISC-V Systems | Complete |
+| 45 | AI Accelerator Architecture: Transformers | Complete |
+| 46 | Hardware Security and Silicon Trust | Complete |
+| 47 | Advanced DFT and Manufacturing Test | Complete |
+| 48 | Advanced Low-Power and Power Integrity | Complete |
+| 49 | Silicon Reliability and Performance Characterization | Complete |
+| 50 | [Multi-Die SoC Engineering Capstone](lessons/50-multi-die-soc-engineering-capstone.md) | Complete — final session |
+
+**Phase II completion criteria:** architecture trade study; package and protocol selection; address/coherence/order contract; security and lifecycle model; clock/reset/power integration; pre-silicon verification; DFT/manufacturing test; post-silicon bring-up and characterization; cost/yield analysis; recovery/degraded-mode validation; documented release signoff.
+
+**Next session:** None — Phase II Sessions 39–50 are complete. Preserve Sessions 01–38 and all prior Phase II lessons unchanged.

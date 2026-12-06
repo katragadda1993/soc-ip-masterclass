@@ -54,6 +54,8 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
+45. [Lesson 45 — AI Accelerator Architecture for Transformers: Dataflow, Memory, Runtime and Silicon Performance](lessons/45-ai-accelerator-architecture-transformers-dataflow-memory-runtime.md)
+
 ## How each lesson is taught
 
 Every IP is studied from four connected viewpoints:
@@ -121,9 +123,9 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
 ## Current progress
 
 - Core curriculum: Lessons 01–38 complete.
-- Phase II advanced curriculum: Sessions 39–44 complete; Sessions 45–50 planned.
+- Phase II advanced curriculum: Sessions 39–45 complete; Sessions 46–50 planned.
 - Current track: Advanced SoC Architecture and Emerging Silicon Technologies.
-- Next: Session 45 — AI Accelerator Architecture: Transformers.
+- Next: Session 46 — Hardware Security and Silicon Trust.
 
 The original 38-session foundation remains complete and unchanged. Phase II extends it with clearly numbered advanced modules.
 

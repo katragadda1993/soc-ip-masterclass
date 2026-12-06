@@ -108,15 +108,16 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 37-post-silicon-validation-bringup-characterization-debug-signoff.md
     ├── 38-complete-soc-engineering-capstone-reference-design-integration-verification-silicon-signoff.md
     ├── 39-chiplet-architecture-ucie-4-die-to-die-phy-package-codesign-silicon-debug.md
-    └── 40-cxl-architecture-memory-expansion-pooling-coherency.md
+    ├── 40-cxl-architecture-memory-expansion-pooling-coherency.md
+    └── 41-hbm-architecture-phy-controller-silicon-characterization.md
 ~~~
 
 ## Current progress
 
 - Core curriculum: Lessons 01–38 complete.
-- Phase II advanced curriculum: Sessions 39–40 complete; Sessions 41–50 planned.
+- Phase II advanced curriculum: Sessions 39–41 complete; Sessions 42–50 planned.
 - Current track: Advanced SoC Architecture and Emerging Silicon Technologies.
-- Next: Session 41 — HBM Architecture, PHY and Controller.
+- Next: Session 42 — Advanced Packaging: 2.5D and 3D IC.
 
 The original 38-session foundation remains complete and unchanged. Phase II extends it with clearly numbered advanced modules.
 

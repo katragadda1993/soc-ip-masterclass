@@ -49,6 +49,7 @@ A structured, protocol-first learning path from SoC fundamentals to advanced IP 
 40. [Lesson 40 — CXL Architecture: CXL.io, CXL.cache, CXL.mem, Memory Expansion, Pooling and Silicon Debug](lessons/40-cxl-architecture-memory-expansion-pooling-coherency.md)
 41. [Lesson 41 — HBM Architecture, PHY and Controller](lessons/41-hbm-architecture-phy-controller-silicon-characterization.md)
 42. [Lesson 42 — Advanced Packaging: 2.5D and 3D IC](lessons/42-advanced-packaging-2-5d-3d-ic.md)
+43. [Lesson 43 — Advanced Coherent NoC: Directory, Snoop Filters, Deadlock and QoS](lessons/43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md)
 
 [Full curriculum and roadmap](CURRICULUM.md)
 
@@ -112,15 +113,16 @@ Historical claims are dated and sourced. Normative protocol requirements, docume
     ├── 39-chiplet-architecture-ucie-4-die-to-die-phy-package-codesign-silicon-debug.md
     ├── 40-cxl-architecture-memory-expansion-pooling-coherency.md
     ├── 41-hbm-architecture-phy-controller-silicon-characterization.md
-    └── 42-advanced-packaging-2-5d-3d-ic.md
+    ├── 42-advanced-packaging-2-5d-3d-ic.md
+    └── 43-advanced-coherent-noc-directory-snoop-filters-deadlock-qos.md
 ~~~
 
 ## Current progress
 
 - Core curriculum: Lessons 01–38 complete.
-- Phase II advanced curriculum: Sessions 39–42 complete; Sessions 43–50 planned.
+- Phase II advanced curriculum: Sessions 39–43 complete; Sessions 44–50 planned.
 - Current track: Advanced SoC Architecture and Emerging Silicon Technologies.
-- Next: Session 43 — Advanced Coherent NoC.
+- Next: Session 44 — Advanced RISC-V Systems.
 
 The original 38-session foundation remains complete and unchanged. Phase II extends it with clearly numbered advanced modules.
 

@@ -163,3 +163,14 @@ Use public reference implementations such as OpenTitan, lowRISC Ibex, CVA6, open
 Session 47 lesson: [Advanced DFT and Manufacturing Test](lessons/47-advanced-dft-manufacturing-test-scan-atpg-mbist-3d-test-yield.md).
 
 The original Sessions 01–38 remain the completed core curriculum. Sessions 39–50 extend the track without renumbering or replacing earlier lessons.
+
+
+## Phase II progress — updated after Session 48
+
+- Sessions 39–48: complete and published.
+- Session 49: next — Silicon Reliability and Performance Characterization.
+- Session 50: Multi-Die SoC Engineering Capstone.
+
+Session 48 lesson: [Advanced Low-Power and Power Integrity](lessons/48-advanced-low-power-power-integrity-dvfs-upf-ir-drop.md).
+
+The original Sessions 01–38 remain complete and unchanged. Phase II advances one sequential lesson per publication.

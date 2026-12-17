@@ -179,3 +179,27 @@ Sessions 39–50 extend the core 01–38 curriculum. The final capstone is now p
 - [Session 50 — Multi-Die SoC Engineering Capstone](lessons/50-multi-die-soc-engineering-capstone.md) — complete architecture, protocol/package selection, address/coherence/security, clock/reset/power, verification, DFT, bring-up, characterization, cost/yield and release signoff.
 
 **Phase II status:** Sessions 39–50 complete. The sequential curriculum is finished; no next session is pending.
+
+
+## Executable multi-die SoC reference implementation
+
+Phase II Sessions 39–50 are complete. The next stage is an executable reference
+project derived from Session 50. The first milestone is a dependency-free,
+transaction-level Python model; it is deliberately not a cycle-accurate SoC or
+a licensed UCIe/CXL/CHI/HBM implementation.
+
+- [Reference design overview and run instructions](reference_design/README.md)
+- [Milestone roadmap](reference_design/ROADMAP.md)
+- [Platform contract](reference_design/platform.json)
+- [Transaction-level model](reference_design/model/__init__.py)
+- [Deterministic tests](reference_design/test_model.py)
+- [Bandwidth/latency estimator](reference_design/perf_model.py)
+
+Run from the repository root with Python 3.10+: 
+`python3 -m unittest reference_design.test_model -v` and
+`python3 reference_design/perf_model.py`.
+
+M0 covers address aperture checks, bounded credits/backpressure, directory
+ownership transitions and reset-epoch stale-completion rejection. RTL,
+concurrent coherence, firmware/OS integration and simulator-backed validation
+are explicitly planned follow-on milestones. No CI workflow is enabled by M0.

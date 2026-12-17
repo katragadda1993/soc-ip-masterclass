@@ -208,3 +208,23 @@ The advanced architecture sequence is complete. The final capstone integrates ch
 **Phase II completion criteria:** architecture trade study; package and protocol selection; address/coherence/order contract; security and lifecycle model; clock/reset/power integration; pre-silicon verification; DFT/manufacturing test; post-silicon bring-up and characterization; cost/yield analysis; recovery/degraded-mode validation; documented release signoff.
 
 **Next session:** None — Phase II Sessions 39–50 are complete. Preserve Sessions 01–38 and all prior Phase II lessons unchanged.
+
+
+## Executable multi-die SoC reference implementation
+
+The 50-session curriculum is complete. The practical follow-on is an
+implementation project derived from Session 50, not an additional numbered
+lesson. Its first milestone (M0) is a runnable transaction-level Python
+architecture model with bounded-credit backpressure, a simplified write-through
+directory, per-die reset epochs, address validation, deterministic unit tests
+and an assumption-driven bandwidth-delay estimator.
+
+- [Reference design README](reference_design/README.md)
+- [Implementation roadmap](reference_design/ROADMAP.md)
+- [Machine-readable platform contract](reference_design/platform.json)
+
+Run the tests from the repository root with
+`python3 -m unittest reference_design.test_model -v`. This model is an
+architectural teaching abstraction, not a protocol-compliant or cycle-accurate
+UCIe/CXL/CHI/HBM implementation. The roadmap separates later RTL, concurrent
+coherence, firmware/Linux contracts and system validation milestones.

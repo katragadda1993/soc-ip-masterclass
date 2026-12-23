@@ -67,12 +67,12 @@ link generation changes.
 
 With Icarus Verilog installed:
 
-    iverilog -g2012 -s tb_credit_rv_endpoint -o /tmp/m1_tb reference_design/rtl/credit_rv_endpoint.sv reference_design/tb/tb_credit_rv_endpoint.sv
+    iverilog -g2012 -DSYNTHESIS -s tb_credit_rv_endpoint -o /tmp/m1_tb reference_design/rtl/credit_rv_endpoint.sv reference_design/tb/tb_credit_rv_endpoint.sv
     vvp /tmp/m1_tb
 
 Or lint with Verilator:
 
-    verilator --lint-only --timing -Wall reference_design/rtl/credit_rv_endpoint.sv
+    verilator --lint-only --timing --assert -Wall reference_design/rtl/credit_rv_endpoint.sv
 
 Source publication and Python M0 tests are not evidence that RTL simulation
 passed. Check local tool availability and report simulator execution separately.

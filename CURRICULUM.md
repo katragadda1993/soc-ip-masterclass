@@ -232,3 +232,14 @@ M0 covers address aperture checks, bounded credits/backpressure, directory
 ownership transitions and reset-epoch stale-completion rejection. RTL,
 concurrent coherence, firmware/OS integration and simulator-backed validation
 are explicitly planned follow-on milestones. No CI workflow is enabled by M0.
+
+
+### M1 implementation progress
+
+The executable reference project has advanced to an RTL transport endpoint:
+[SystemVerilog source](reference_design/rtl/credit_rv_endpoint.sv),
+[self-checking testbench](reference_design/tb/tb_credit_rv_endpoint.sv), and
+[implementation guide](reference_design/README.md). This is a practical
+implementation follow-on, not a new numbered curriculum session. The RTL
+contract is an abstract ready/valid + credit mechanism, not a claim of UCIe,
+CXL or other protocol compliance.

@@ -45,7 +45,7 @@ module credit_rv_endpoint #(
 
     always_comb begin
         completion_matches = 1'b0;
-        if (cpl_valid && (cpl_tid < TID_W'(DEPTH))) begin
+        if (cpl_valid && (int'(cpl_tid) < DEPTH)) begin
             completion_matches = slot_busy[cpl_tid] &&
                                  (slot_epoch[cpl_tid] == cpl_epoch) &&
                                  (cpl_epoch == epoch_i);

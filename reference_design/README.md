@@ -42,3 +42,37 @@ Keep the architectural model dependency-free Python. For M1, use Verilator for S
 ## Evidence discipline
 
 Every modeled behavior is an engineering abstraction. Protocol compliance requires separate specification-level review. Register addresses, PHY timings and vendor-specific behavior must come from a named public manual or a supplied implementation contract. See [the milestone roadmap](ROADMAP.md).
+
+
+## M1 — RTL transport endpoint
+
+M1 adds an original, parameterized SystemVerilog ready/valid endpoint with a
+bounded transaction-slot table. A request handshake allocates one slot/credit;
+a completion returns it only when both transaction ID and epoch match.
+Unknown and stale-epoch completions are rejected and exposed by a status output.
+Reset clears local outstanding state. This is a local endpoint contract, not a
+wire-level UCIe/CXL protocol implementation.
+
+Files:
+- reference_design/rtl/credit_rv_endpoint.sv — synthesizable endpoint and assertions.
+- reference_design/tb/tb_credit_rv_endpoint.sv — directed self-checking testbench.
+
+The endpoint allocates transaction IDs from the free-slot index. It carries
+request data as an interface input for integration context; buffering or flit
+serialization is intentionally outside this block. The epoch is supplied by
+the integrating reset controller and must change whenever the peer-visible
+link generation changes.
+
+### Run the RTL test
+
+With Icarus Verilog installed:
+
+    iverilog -g2012 -s tb_credit_rv_endpoint -o /tmp/m1_tb reference_design/rtl/credit_rv_endpoint.sv reference_design/tb/tb_credit_rv_endpoint.sv
+    vvp /tmp/m1_tb
+
+Or lint with Verilator:
+
+    verilator --lint-only --timing -Wall reference_design/rtl/credit_rv_endpoint.sv
+
+Source publication and Python M0 tests are not evidence that RTL simulation
+passed. Check local tool availability and report simulator execution separately.

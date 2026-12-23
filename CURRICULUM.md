@@ -208,3 +208,27 @@ The advanced architecture sequence is complete. The final capstone integrates ch
 **Phase II completion criteria:** architecture trade study; package and protocol selection; address/coherence/order contract; security and lifecycle model; clock/reset/power integration; pre-silicon verification; DFT/manufacturing test; post-silicon bring-up and characterization; cost/yield analysis; recovery/degraded-mode validation; documented release signoff.
 
 **Next session:** None — Phase II Sessions 39–50 are complete. Preserve Sessions 01–38 and all prior Phase II lessons unchanged.
+
+
+## Executable multi-die SoC reference implementation
+
+Phase II Sessions 39–50 are complete. The next stage is an executable reference
+project derived from Session 50. The first milestone is a dependency-free,
+transaction-level Python model; it is deliberately not a cycle-accurate SoC or
+a licensed UCIe/CXL/CHI/HBM implementation.
+
+- [Reference design overview and run instructions](reference_design/README.md)
+- [Milestone roadmap](reference_design/ROADMAP.md)
+- [Platform contract](reference_design/platform.json)
+- [Transaction-level model](reference_design/model/__init__.py)
+- [Deterministic tests](reference_design/test_model.py)
+- [Bandwidth/latency estimator](reference_design/perf_model.py)
+
+Run from the repository root with Python 3.10+:
+`python3 -m unittest reference_design.test_model -v` and
+`python3 reference_design/perf_model.py`.
+
+M0 covers address aperture checks, bounded credits/backpressure, directory
+ownership transitions and reset-epoch stale-completion rejection. RTL,
+concurrent coherence, firmware/OS integration and simulator-backed validation
+are explicitly planned follow-on milestones. No CI workflow is enabled by M0.

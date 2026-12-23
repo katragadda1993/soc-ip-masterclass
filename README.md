@@ -199,3 +199,13 @@ Run the tests from the repository root with
 architectural teaching abstraction, not a protocol-compliant or cycle-accurate
 UCIe/CXL/CHI/HBM implementation. The roadmap separates later RTL, concurrent
 coherence, firmware/Linux contracts and system validation milestones.
+
+
+### M1 RTL transport milestone
+
+The reference project now includes a parameterized SystemVerilog ready/valid
+endpoint, bounded transaction slots, epoch-qualified completion handling and a
+directed testbench. See the [RTL source](reference_design/rtl/credit_rv_endpoint.sv),
+[testbench](reference_design/tb/tb_credit_rv_endpoint.sv) and
+[reference implementation guide](reference_design/README.md). Simulator-backed
+execution remains a separate validation step.
